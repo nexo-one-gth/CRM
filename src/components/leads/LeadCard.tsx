@@ -42,7 +42,7 @@ export default function LeadCard({ lead, index = 0 }: Props) {
 
     return (
         <Card
-            className="p-4 bg-white dark:bg-slate-900 cursor-pointer group border-slate-200 dark:border-slate-700 transition-all duration-300 hover:scale-105"
+            className="p-3 bg-white dark:bg-slate-900 cursor-pointer group border-slate-200 dark:border-slate-700 transition-all duration-300 hover:scale-105 hover:shadow-lg"
             style={{
                 boxShadow: `0 ${4 + index * 2}px ${12 + index * 4}px rgba(0, 0, 0, ${0.1 + index * 0.02})`,
             }}
@@ -53,40 +53,38 @@ export default function LeadCard({ lead, index = 0 }: Props) {
                 e.currentTarget.style.transform = '';
             }}
         >
-            <div className="space-y-3">
-                <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                        <h4 className="font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                            {lead.first_name} {lead.last_name}
-                        </h4>
-                    </div>
-                    <Badge className={priorityColors[lead.priority]} variant="secondary">
+            <div className="space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                    <h4 className="font-semibold text-sm text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight">
+                        {lead.first_name} {lead.last_name}
+                    </h4>
+                    <Badge className={`${priorityColors[lead.priority]} text-xs px-2 py-0 h-5`} variant="secondary">
                         {priorityLabels[lead.priority]}
                     </Badge>
                 </div>
 
-                <div className="space-y-2 text-sm">
-                    <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-                        <Phone className="w-4 h-4" />
-                        <span>{lead.phone}</span>
+                <div className="space-y-1 text-xs">
+                    <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+                        <Phone className="w-3 h-3" />
+                        <span className="truncate">{lead.phone}</span>
                     </div>
 
                     {lead.email && (
-                        <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-                            <Mail className="w-4 h-4" />
+                        <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+                            <Mail className="w-3 h-3" />
                             <span className="truncate">{lead.email}</span>
                         </div>
                     )}
 
                     {lead.estimated_value && (
-                        <div className="flex items-center gap-2 text-green-600 dark:text-green-400 font-medium">
-                            <DollarSign className="w-4 h-4" />
+                        <div className="flex items-center gap-1.5 text-green-600 dark:text-green-400 font-medium">
+                            <DollarSign className="w-3 h-3" />
                             <span>${lead.estimated_value.toLocaleString()}</span>
                         </div>
                     )}
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-500 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-500 pt-1.5 border-t border-slate-100 dark:border-slate-800">
                     <Calendar className="w-3 h-3" />
                     <span>{timeAgo}</span>
                 </div>

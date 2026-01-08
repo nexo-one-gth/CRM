@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import LeadKanbanBoard from '@/components/leads/LeadKanbanBoard'
-import { Button } from '@/components/ui/button'
-import { Plus } from 'lucide-react'
+import NewLeadDialog from '@/components/leads/NewLeadDialog'
 
 export default async function LeadsPage() {
     const supabase = await createClient()
@@ -28,10 +27,7 @@ export default async function LeadsPage() {
                         Gestiona tu pipeline de ventas
                     </p>
                 </div>
-                <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
-                    <Plus className="w-4 h-4 mr-2" />
-                    Nuevo Lead
-                </Button>
+                <NewLeadDialog stages={stages || []} />
             </div>
 
             <LeadKanbanBoard
