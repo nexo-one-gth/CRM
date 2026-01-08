@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import LeadKanbanBoard from '@/components/leads/LeadKanbanBoard'
 import NewLeadDialog from '@/components/leads/NewLeadDialog'
+import InitializePipelineButton from '@/components/leads/InitializePipelineButton'
 
 export default async function LeadsPage() {
     const supabase = await createClient()
@@ -27,13 +28,21 @@ export default async function LeadsPage() {
                         Gestiona tu pipeline de ventas
                     </p>
                 </div>
-                <NewLeadDialog stages={stages || []} />
+                {stages && stages.length > 0 && (
+                    <NewLeadDialog stages={stages} />
+                )}
             </div>
 
-            <LeadKanbanBoard
-                initialStages={stages || []}
-                initialLeads={leads || []}
-            />
+            {!stages || stages.length === 0 ? (
+                <div className="flex-1 flex items-center justify-center">
+                    <InitializePipelineButton />
+                </div>
+            ) : (
+                <LeadKanbanBoard
+                    initialStages={stages}
+                    initialLeads={leads || []}
+                />
+            )}
         </div>
     )
 }
