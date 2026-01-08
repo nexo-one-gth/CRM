@@ -38,3 +38,56 @@ export async function seedPipeline() {
 
     revalidatePath('/leads')
 }
+
+export async function updateLeadStage(leadId: string, stageId: string) {
+    const supabase = await createClient()
+
+    const { error } = await supabase
+        .from('leads')
+        .update({ stage_id: stageId })
+        .eq('id', leadId)
+
+    if (error) {
+        throw new Error('Error updating lead stage')
+    }
+
+    revalidatePath('/leads')
+}
+
+export async function createLead(formData: any) {
+    const supabase = await createClient()
+
+    // Get current user for assignment
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+        throw new Error('Usuario no autenticado')
+    }
+
+    const { error } = await supabase.from('leads').insert({
+        ...formData,
+        assigned_to: user.id,
+    })
+
+    if (error) {
+        console.error('Error creating lead:', error)
+        throw new Error('Error al crear el lead')
+    }
+
+    revalidatePath('/leads')
+}
+
+export async function deleteLead(leadId: string) {
+    const supabase = await createClient()
+
+    const { error } = await supabase
+        .from('leads')
+        .update({ deleted_at: new Date().toISOString() })
+        .eq('id', leadId)
+
+    if (error) {
+        throw new Error('Error al eliminar el lead')
+    }
+
+    revalidatePath('/leads')
+}
