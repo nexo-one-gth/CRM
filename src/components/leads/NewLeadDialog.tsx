@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { createLead } from '@/app/actions/pipeline'
 import { Button } from '@/components/ui/button'
 import {
     Dialog,
@@ -79,10 +79,7 @@ export default function NewLeadDialog({ stages }: Props) {
                 return
             }
 
-            const supabase = createClient()
-            const { data: { user } } = await supabase.auth.getUser()
-
-            const { error } = await supabase.from('leads').insert({
+            await createLead({
                 first_name: formData.first_name,
                 last_name: formData.last_name,
                 dni: formData.dni || null,
@@ -99,13 +96,7 @@ export default function NewLeadDialog({ stages }: Props) {
                 priority: formData.priority,
                 estimated_value: formData.estimated_value ? parseFloat(formData.estimated_value) : null,
                 notes: formData.notes || null,
-                assigned_to: user?.id,
             })
-
-            if (error) {
-                console.error('Supabase error:', error)
-                throw new Error(error.message || 'Error desconocido')
-            }
 
             // Reset form
             setFormData({
@@ -127,7 +118,9 @@ export default function NewLeadDialog({ stages }: Props) {
                 notes: '',
             })
             setOpen(false)
-            router.refresh()
+            // No need to refresh explicitly if server action revalidates, 
+            // but keeping it doesn't hurt for client-side state sync
+            // router.refresh() 
         } catch (error: any) {
             console.error('Error creating lead:', error)
             alert('Error al crear el lead: ' + (error.message || 'Error desconocido'))
