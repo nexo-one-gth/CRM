@@ -43,31 +43,36 @@ export default async function LeadsPage() {
             {/* Quick Stats Banner */}
             {stages && stages.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                    <Card className="p-4 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm border-slate-200 dark:border-slate-800 flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                            <Zap className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                    {/* Total Leads Card */}
+                    <Card className="group p-5 bg-white/10 dark:bg-slate-900/10 backdrop-blur-md border border-white/20 dark:border-slate-700/30 flex items-center gap-4 shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all duration-300 hover:bg-white/20 dark:hover:bg-slate-900/20">
+                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-600/10 backdrop-blur-sm flex items-center justify-center border border-blue-400/30 group-hover:scale-110 transition-transform duration-300">
+                            <Zap className="w-7 h-7 text-blue-600 dark:text-blue-400 group-hover:rotate-12 transition-transform duration-300" />
                         </div>
                         <div>
-                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Leads</p>
-                            <p className="text-2xl font-black text-slate-900 dark:text-white">{totalLeads}</p>
+                            <p className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Total Leads</p>
+                            <p className="text-3xl font-black text-slate-900 dark:text-white">{totalLeads}</p>
                         </div>
                     </Card>
-                    <Card className="p-4 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm border-slate-200 dark:border-slate-800 flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-                            <Target className="w-6 h-6 text-red-600 dark:text-red-400" />
+
+                    {/* Alta Prioridad Card */}
+                    <Card className="group p-5 bg-white/10 dark:bg-slate-900/10 backdrop-blur-md border border-white/20 dark:border-slate-700/30 flex items-center gap-4 shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all duration-300 hover:bg-white/20 dark:hover:bg-slate-900/20">
+                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500/20 to-red-600/10 backdrop-blur-sm flex items-center justify-center border border-red-400/30 group-hover:scale-110 transition-transform duration-300">
+                            <Target className="w-7 h-7 text-red-600 dark:text-red-400 group-hover:rotate-12 transition-transform duration-300" />
                         </div>
                         <div>
-                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Alta Prioridad</p>
-                            <p className="text-2xl font-black text-slate-900 dark:text-white">{highPriorityLeads}</p>
+                            <p className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Alta Prioridad</p>
+                            <p className="text-3xl font-black text-slate-900 dark:text-white">{highPriorityLeads}</p>
                         </div>
                     </Card>
-                    <Card className="p-4 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm border-slate-200 dark:border-slate-800 flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                            <TrendingUp className="w-6 h-6 text-green-600 dark:text-green-400" />
+
+                    {/* Valor Estimado Card */}
+                    <Card className="group p-5 bg-white/10 dark:bg-slate-900/10 backdrop-blur-md border border-white/20 dark:border-slate-700/30 flex items-center gap-4 shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all duration-300 hover:bg-white/20 dark:hover:bg-slate-900/20">
+                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-green-500/20 to-green-600/10 backdrop-blur-sm flex items-center justify-center border border-green-400/30 group-hover:scale-110 transition-transform duration-300">
+                            <TrendingUp className="w-7 h-7 text-green-600 dark:text-green-400 group-hover:rotate-12 transition-transform duration-300" />
                         </div>
                         <div>
-                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Valor Estimado</p>
-                            <p className="text-2xl font-black text-slate-900 dark:text-white">
+                            <p className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Valor Estimado</p>
+                            <p className="text-3xl font-black text-slate-900 dark:text-white">
                                 {new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(estimatedValue)}
                             </p>
                         </div>
