@@ -24,31 +24,31 @@ export default function StageAccordion({ stage, leads, children }: StageAccordio
         <div className="space-y-2">
             <Card
                 className={`
-                    rounded-2xl shadow-lg overflow-hidden
+                    rounded-xl shadow-md overflow-hidden
                     bg-white/10 dark:bg-slate-900/10 backdrop-blur-md
                     border border-white/20 dark:border-slate-700/30
-                    transition-all duration-300 hover:shadow-xl
+                    transition-all duration-300 hover:shadow-lg
                     ${isOver ? 'ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-slate-950 bg-blue-50/20 dark:bg-blue-900/20' : ''}
                 `}
             >
                 <div
-                    className="flex items-center justify-between p-5 cursor-pointer hover:bg-white/10 dark:hover:bg-slate-800/30 transition-colors"
+                    className="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-white/10 dark:hover:bg-slate-800/30 transition-colors"
                     onClick={() => setIsOpen(!isOpen)}
                 >
-                    <div className="flex items-center gap-4">
-                        <h3 className="font-extrabold text-2xl text-slate-800 dark:text-slate-100 tracking-tight">
+                    <div className="flex items-center gap-3">
+                        <h3 className="font-bold text-lg text-slate-800 dark:text-slate-100">
                             {stage.name}
                         </h3>
-                        <div className="px-3 py-1 rounded-full bg-gradient-to-r from-blue-500/20 to-purple-500/20 backdrop-blur-sm border border-blue-400/30 text-slate-700 dark:text-slate-300 font-bold text-sm">
+                        <div className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-blue-500/20 to-purple-500/20 backdrop-blur-sm border border-blue-400/30 text-slate-700 dark:text-slate-300 font-semibold text-xs">
                             {leads.length}
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center">
                         {isOpen ? (
-                            <ChevronUp className="w-6 h-6 text-slate-400" />
+                            <ChevronUp className="w-5 h-5 text-slate-400" />
                         ) : (
-                            <ChevronDown className="w-6 h-6 text-slate-400" />
+                            <ChevronDown className="w-5 h-5 text-slate-400" />
                         )}
                     </div>
                 </div>
@@ -57,7 +57,7 @@ export default function StageAccordion({ stage, leads, children }: StageAccordio
                     <div
                         ref={setNodeRef}
                         className={`
-                            p-6 bg-slate-50/30 dark:bg-slate-950/20 min-h-[120px] border-t border-white/10 dark:border-slate-800/50
+                            px-4 pb-4 pt-3 bg-slate-50/30 dark:bg-slate-950/20 min-h-[120px] border-t border-white/10 dark:border-slate-800/50
                             transition-all duration-300
                             ${isOver ? 'bg-blue-50/30 dark:bg-blue-900/10' : ''}
                         `}
