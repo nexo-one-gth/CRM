@@ -1,28 +1,19 @@
-'use client'
+import { createClient } from '@/lib/supabase/server'
+import LeadsStats from './LeadsStats'
+import SidebarNav from './SidebarNav'
 
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import {
-    LayoutDashboard,
-    Users,
-    UserCheck,
-    Calendar,
-    Settings,
-    TrendingUp
-} from 'lucide-react'
-import { cn } from '@/lib/utils'
+export default async function Sidebar() {
+    const supabase = await createClient()
 
-const navigation = [
-    { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-    { name: 'Leads', href: '/leads', icon: Users },
-    { name: 'Clientes', href: '/clients', icon: UserCheck },
-    { name: 'Calendario', href: '/calendar', icon: Calendar },
-    { name: 'Reportes', href: '/reports', icon: TrendingUp },
-    { name: 'Configuración', href: '/settings', icon: Settings },
-]
+    // Fetch leads stats
+    const { data: leads } = await supabase
+        .from('leads')
+        .select('priority, estimated_value')
+        .is('deleted_at', null)
 
-export default function Sidebar() {
-    const pathname = usePathname()
+    const totalLeads = leads?.length || 0
+    const highPriorityLeads = leads?.filter(l => l.priority === 'high').length || 0
+    const estimatedValue = leads?.reduce((acc, l) => acc + (l.estimated_value || 0), 0) || 0
 
     return (
         <div className="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800">
@@ -33,26 +24,14 @@ export default function Sidebar() {
                     </h1>
                 </div>
 
-                <nav className="flex-1 px-4 space-y-1">
-                    {navigation.map((item) => {
-                        const isActive = pathname === item.href
-                        return (
-                            <Link
-                                key={item.name}
-                                href={item.href}
-                                className={cn(
-                                    'flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200',
-                                    isActive
-                                        ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg shadow-purple-500/30'
-                                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                                )}
-                            >
-                                <item.icon className="w-5 h-5" />
-                                <span className="font-medium">{item.name}</span>
-                            </Link>
-                        )
-                    })}
-                </nav>
+                <SidebarNav />
+
+                {/* Leads Stats */}
+                <LeadsStats
+                    totalLeads={totalLeads}
+                    highPriorityLeads={highPriorityLeads}
+                    estimatedValue={estimatedValue}
+                />
             </div>
         </div>
     )
