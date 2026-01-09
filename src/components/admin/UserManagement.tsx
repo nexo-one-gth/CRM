@@ -8,8 +8,11 @@ import {
     ShieldCheck,
     ShieldAlert,
     Loader2,
-    CheckCircle2,
-    AlertCircle
+    Plus,
+    X,
+    UserPlus,
+    Mail,
+    Send
 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -25,6 +28,10 @@ const UserManagement = () => {
     const [users, setUsers] = useState<UserProfile[]>([])
     const [loading, setLoading] = useState(true)
     const [updatingId, setUpdatingId] = useState<string | null>(null)
+    const [showInviteModal, setShowInviteModal] = useState(false)
+    const [inviteEmail, setInviteEmail] = useState('')
+    const [inviteRole, setInviteRole] = useState('sales_executive')
+    const [inviting, setInviting] = useState(false)
 
     useEffect(() => {
         loadUsers()
@@ -52,6 +59,22 @@ const UserManagement = () => {
             toast.error(response.error || 'Error al actualizar el rol')
         }
         setUpdatingId(null)
+    }
+
+    const handleInvite = async (e: React.FormEvent) => {
+        e.preventDefault()
+        setInviting(true)
+
+        // Simulación: En un entorno real sin SERVICE_ROLE_KEY, 
+        // informaríamos al admin que debe invitar vía Dashboard o implementar Edge Function.
+        toast.info(
+            "Para crear usuarios directamente, se requiere configurar el SERVICE_ROLE_KEY. Por ahora, utiliza el Dashboard de Supabase para invitar nuevos correos.",
+            { duration: 5000 }
+        )
+
+        setInviting(false)
+        setShowInviteModal(false)
+        setInviteEmail('')
     }
 
     const getRoleIcon = (role: string) => {
@@ -83,18 +106,24 @@ const UserManagement = () => {
     }
 
     return (
-        <div className="space-y-4">
-            <div className="backdrop-blur-md bg-white/10 dark:bg-black/20 rounded-2xl border border-white/20 overflow-hidden shadow-xl">
-                <div className="p-6 border-b border-white/10 bg-white/5">
-                    <div className="flex items-center gap-3">
-                        <Shield className="w-6 h-6 text-blue-600" />
-                        <h2 className="text-xl font-bold text-slate-900 dark:text-white">Gestión de Usuarios</h2>
-                    </div>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                        Controla los niveles de acceso y roles del equipo
+        <div className="space-y-4 relative">
+            <div className="flex justify-between items-center mb-2">
+                <div className="flex flex-col">
+                    <h2 className="text-xl font-bold text-slate-900 dark:text-white">Equipo</h2>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                        {users.length} miembros activos
                     </p>
                 </div>
+                <button
+                    onClick={() => setShowInviteModal(true)}
+                    className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl transition-all shadow-lg active:scale-95"
+                >
+                    <UserPlus className="w-4 h-4" />
+                    <span>Añadir Miembro</span>
+                </button>
+            </div>
 
+            <div className="backdrop-blur-md bg-white/10 dark:bg-black/20 rounded-2xl border border-white/20 overflow-hidden shadow-xl">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left">
                         <thead>
@@ -156,6 +185,77 @@ const UserManagement = () => {
                     </div>
                 )}
             </div>
+
+            {/* Modal de Invitación (Añadir Usuario) */}
+            {showInviteModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+                    <div className="w-full max-w-md backdrop-blur-xl bg-white/90 dark:bg-slate-900/90 rounded-2xl shadow-2xl border border-white/20 p-6">
+                        <div className="flex justify-between items-center mb-6">
+                            <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                <Plus className="w-5 h-5 text-blue-600" />
+                                Añadir Nuevo Miembro
+                            </h3>
+                            <button onClick={() => setShowInviteModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors">
+                                <X className="w-6 h-6" />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleInvite} className="space-y-4">
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Correo Electrónico</label>
+                                <div className="relative">
+                                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                    <input
+                                        type="email"
+                                        required
+                                        value={inviteEmail}
+                                        onChange={(e) => setInviteEmail(e.target.value)}
+                                        placeholder="ejemplo@correo.com"
+                                        className="w-full pl-10 pr-4 py-2 bg-white/50 dark:bg-black/20 border border-slate-200 dark:border-white/10 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/50 dark:text-white"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Rol Inicial</label>
+                                <select
+                                    value={inviteRole}
+                                    onChange={(e) => setInviteRole(e.target.value)}
+                                    className="w-full p-2 bg-white/50 dark:bg-black/20 border border-slate-200 dark:border-white/10 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/50 dark:text-white"
+                                >
+                                    <option value="sales_executive">Ejecutivo de Ventas</option>
+                                    <option value="supervisor">Supervisor</option>
+                                    <option value="admin">Administrador</option>
+                                </select>
+                            </div>
+
+                            <div className="pt-4 flex gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowInviteModal(false)}
+                                    className="flex-1 px-4 py-2 border border-slate-200 dark:border-white/10 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 transition-colors dark:text-white"
+                                >
+                                    Cancelar
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={inviting}
+                                    className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-50"
+                                >
+                                    {inviting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                                    <span>Invitar</span>
+                                </button>
+                            </div>
+                        </form>
+
+                        <div className="mt-6 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-900/50 rounded-xl">
+                            <p className="text-xs text-amber-800 dark:text-amber-400">
+                                <strong>Nota:</strong> Debido a restricciones de seguridad, el sistema enviará una invitación o requerirá que el usuario se registre manualmente.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

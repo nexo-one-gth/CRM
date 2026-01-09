@@ -7,7 +7,7 @@ export default async function SettingsPage() {
 
     let isAdmin = false
     if (user) {
-        const { data: profile } = await supabase
+        const { data: profile, error } = await supabase
             .from('profiles')
             .select('role')
             .eq('id', user.id)
