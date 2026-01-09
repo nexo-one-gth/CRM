@@ -49,7 +49,7 @@ type Props = {
     initialLeads: Lead[]
 }
 
-const DraggableLead = ({ lead, index }: { lead: Lead, index: number }) => {
+const DraggableLead = ({ lead, index, stages }: { lead: Lead, index: number, stages: Stage[] }) => {
     const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
         id: lead.id,
         data: { lead, index }
@@ -68,7 +68,7 @@ const DraggableLead = ({ lead, index }: { lead: Lead, index: number }) => {
             style={style}
             className={`touch-none ${isDragging ? 'opacity-0' : 'opacity-100'}`}
         >
-            <LeadCard lead={lead} index={index} stages={initialStages} />
+            <LeadCard lead={lead} index={index} stages={stages} />
         </div>
     )
 }
@@ -217,6 +217,7 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
                                         key={lead.id}
                                         lead={lead}
                                         index={index}
+                                        stages={stages}
                                     />
                                 ))}
                             </StageAccordion>
