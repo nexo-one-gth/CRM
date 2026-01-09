@@ -16,7 +16,7 @@ export default async function LoginPage() {
                 <div className="backdrop-blur-xl bg-white/70 dark:bg-slate-900/70 rounded-2xl shadow-2xl border border-white/20 p-8">
                     <div className="text-center mb-8">
                         <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                            CRM Moderno
+                            DocSpot
                         </h1>
                         <p className="text-slate-600 dark:text-slate-400 mt-2">
                             Inicia sesión para continuar

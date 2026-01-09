@@ -29,7 +29,7 @@ export default function Sidebar() {
             <div className="flex flex-col h-full">
                 <div className="p-6">
                     <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                        CRM Moderno
+                        DocSpot
                     </h1>
                 </div>
 

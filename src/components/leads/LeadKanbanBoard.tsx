@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import LeadCard from './LeadCard'
 import StageAccordion from './StageAccordion'
 import {
@@ -77,10 +77,16 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
     const [stages] = useState(initialStages)
     const [leads, setLeads] = useState(initialLeads)
     const [activeLead, setActiveLead] = useState<Lead | null>(null)
+    const [mounted, setMounted] = useState(false)
 
     // Filter states
     const [searchTerm, setSearchTerm] = useState('')
     const [priorityFilter, setPriorityFilter] = useState<string>('all')
+
+    // Fix hydration mismatch
+    useEffect(() => {
+        setMounted(true)
+    }, [])
 
     const sensors = useSensors(
         useSensor(PointerSensor, {
@@ -148,6 +154,8 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
         setSearchTerm('')
         setPriorityFilter('all')
     }
+
+    if (!mounted) return null
 
     return (
         <div className="space-y-6">
