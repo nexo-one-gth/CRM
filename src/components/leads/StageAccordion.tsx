@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useDroppable } from '@dnd-kit/core'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronUp, Plus } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 
 type StageAccordionProps = {
@@ -57,19 +57,35 @@ export default function StageAccordion({ stage, leads, children }: StageAccordio
                     <div
                         ref={setNodeRef}
                         className={`
-                            px-4 pb-4 pt-3 bg-slate-50/30 dark:bg-slate-950/20 min-h-[120px] border-t border-white/10 dark:border-slate-800/50
-                            transition-all duration-300
-                            ${isOver ? 'bg-blue-50/30 dark:bg-blue-900/10' : ''}
+                            px-4 pb-4 pt-3 min-h-[140px] border-t border-white/10 dark:border-slate-800/50
+                            transition-all duration-300 relative
+                            ${isOver ? 'bg-blue-500/10 dark:bg-blue-500/5 backdrop-blur-sm' : 'bg-slate-50/10 dark:bg-slate-950/20'}
                         `}
                     >
+                        {/* Brillo sutil cuando se arrastra algo encima */}
+                        {isOver && (
+                            <div className="absolute inset-0 bg-gradient-to-b from-blue-500/5 to-transparent pointer-events-none animate-pulse" />
+                        )}
+
                         {/* Apilamiento vertical en cascada */}
-                        <div className="flex flex-col">
+                        <div className="flex flex-col relative z-10">
                             {children}
                         </div>
+
                         {leads.length === 0 && (
-                            <div className="flex flex-col items-center justify-center h-24 text-slate-400 text-sm font-medium border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl bg-white/5 dark:bg-slate-900/5 backdrop-blur-sm">
-                                <p>No hay leads en esta etapa</p>
-                                <p className="text-xs opacity-60">Arrastra uno aquí para moverlo</p>
+                            <div className={`
+                                flex flex-col items-center justify-center h-28 text-slate-400 text-sm font-medium 
+                                border-2 border-dashed rounded-xl transition-all duration-300
+                                ${isOver ? 'border-blue-500/50 bg-blue-500/5 scale-[0.98]' : 'border-slate-300/50 dark:border-slate-700/50 bg-white/5 dark:bg-slate-900/5'}
+                                backdrop-blur-sm
+                            `}>
+                                <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 transition-transform duration-300 ${isOver ? 'scale-110 bg-blue-500/20 text-blue-500' : 'bg-slate-100/50 dark:bg-slate-800/50 text-slate-400'}`}>
+                                    <Plus className="w-5 h-5" />
+                                </div>
+                                <p className={isOver ? 'text-blue-500 font-bold' : ''}>
+                                    {isOver ? 'Suelta aquí' : 'No hay leads en esta etapa'}
+                                </p>
+                                {!isOver && <p className="text-xs opacity-60">Arrastra uno aquí para moverlo</p>}
                             </div>
                         )}
                     </div>

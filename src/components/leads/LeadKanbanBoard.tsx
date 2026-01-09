@@ -169,23 +169,23 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
     return (
         <div className="space-y-6">
             {/* Filters Bar */}
-            <div className="flex flex-col sm:flex-row gap-4 bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
-                <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <div className="flex flex-col sm:flex-row gap-4 bg-white/10 dark:bg-slate-900/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 dark:border-slate-700/30 shadow-xl transition-all duration-300">
+                <div className="relative flex-1 group">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-blue-500 transition-colors duration-200" />
                     <Input
                         placeholder="Buscar por nombre, teléfono o email..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-10 bg-slate-50 dark:bg-slate-950 border-none rounded-xl"
+                        className="pl-10 bg-white/5 dark:bg-slate-950/20 border-white/10 dark:border-slate-800/50 rounded-xl focus-visible:ring-blue-500/20 focus-visible:border-blue-500/30 transition-all duration-300"
                     />
                 </div>
 
                 <div className="flex gap-2">
                     <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-                        <SelectTrigger className="w-[140px] bg-slate-50 dark:bg-slate-950 border-none rounded-xl">
+                        <SelectTrigger className="w-[140px] bg-white/5 dark:bg-slate-950/20 border-white/10 dark:border-slate-800/50 rounded-xl hover:bg-white/10 transition-all duration-300">
                             <SelectValue placeholder="Prioridad" />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-white/20 dark:border-slate-800">
                             <SelectItem value="all">Todas</SelectItem>
                             <SelectItem value="high">Alta</SelectItem>
                             <SelectItem value="medium">Media</SelectItem>
@@ -198,7 +198,7 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
                             variant="ghost"
                             size="icon"
                             onClick={clearFilters}
-                            className="rounded-xl text-slate-400 hover:text-red-500 transition-colors"
+                            className="rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition-all duration-300"
                         >
                             <X className="w-5 h-5" />
                         </Button>
