@@ -34,7 +34,6 @@ type Props = {
 }
 
 export default function NewLeadDialog({ stages }: Props) {
-    const router = useRouter()
     const [open, setOpen] = useState(false)
     const [loading, setLoading] = useState(false)
     const [expandedSections, setExpandedSections] = useState({

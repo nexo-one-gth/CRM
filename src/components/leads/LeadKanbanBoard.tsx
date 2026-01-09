@@ -37,10 +37,19 @@ type Lead = {
     first_name: string
     last_name: string
     phone: string
+    phone_alt: string | null
     email: string | null
+    dni: string | null
+    campaign: string | null
+    source: string | null
     estimated_value: number | null
     priority: 'low' | 'medium' | 'high'
     stage_id: string
+    notes: string | null
+    address_city: string | null
+    address_state: string | null
+    address_street: string | null
+    address_zip: string | null
     created_at: string
 }
 
