@@ -1,14 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { Card } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import LeadCard from './LeadCard'
+import StageAccordion from './StageAccordion'
 import {
     DndContext,
     DragOverlay,
     useDraggable,
-    useDroppable,
     DragEndEvent,
     DragStartEvent,
     useSensor,
@@ -41,48 +39,27 @@ type Props = {
     initialLeads: Lead[]
 }
 
-const DroppableStage = ({ stage, children, className }: { stage: Stage, children: React.ReactNode, className?: string }) => {
-    const { isOver, setNodeRef } = useDroppable({
-        id: stage.id,
-    })
-
-    return (
-        <div ref={setNodeRef} className={`${className} ${isOver ? 'ring-2 ring-primary/50 bg-slate-50 dark:bg-slate-800/50' : ''}`}>
-            {children}
-        </div>
-    )
-}
-
-const DraggableLead = ({ lead, index, totalLeads }: { lead: Lead, index: number, totalLeads: number }) => {
+const DraggableLead = ({ lead, index }: { lead: Lead, index: number }) => {
     const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
         id: lead.id,
         data: { lead, index }
     })
 
     const style = transform ? {
-        transform: `translate3d(${transform.x}px, ${transform.y}px, 0) rotate(${(index % 3 - 1) * 2}deg)`,
+        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
         zIndex: 100,
-        opacity: isDragging ? 0 : 1
-    } : {
-        top: `${index * 60}px`,
-        transform: `rotate(${(index % 3 - 1) * 2}deg)`,
-        zIndex: totalLeads - index,
-    }
-
-    // Only apply absolute positioning if not being dragged (or rather, always absolute per original design, but transform handles movement)
-    // The original design relies on absolute positioning for the stack effect.
-    // When dragging, we use the DragOverlay, so the original element can be hidden or stay in place.
-    // We set opacity: 0 when dragging so it looks like it moved.
+    } : undefined
 
     return (
         <div
             ref={setNodeRef}
             {...listeners}
             {...attributes}
-            className="absolute w-full transition-all duration-300 hover:z-50 cursor-grab active:cursor-grabbing"
             style={style}
+            className={`touch-none ${isDragging ? 'opacity-0' : 'opacity-100'}`}
         >
-            <LeadCard lead={lead} index={index} />
+            {/* Pass index 0 to avoid stacked shadow effect */}
+            <LeadCard lead={lead} index={0} />
         </div>
     )
 }
@@ -102,19 +79,6 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
 
     const getLeadsByStage = (stageId: string) => {
         return leads.filter(lead => lead.stage_id === stageId)
-    }
-
-    const getStageColor = (color: string) => {
-        const colorMap: Record<string, string> = {
-            '#3B82F6': 'bg-blue-100 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800',
-            '#8B5CF6': 'bg-purple-100 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800',
-            '#F59E0B': 'bg-orange-100 dark:bg-orange-950/30 border-orange-200 dark:border-orange-800',
-            '#10B981': 'bg-green-100 dark:bg-green-950/30 border-green-200 dark:border-green-800',
-            '#EC4899': 'bg-pink-100 dark:bg-pink-950/30 border-pink-200 dark:border-pink-800',
-            '#22C55E': 'bg-emerald-100 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800',
-            '#EF4444': 'bg-red-100 dark:bg-red-950/30 border-red-200 dark:border-red-800',
-        }
-        return colorMap[color] || 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
     }
 
     const handleDragStart = (event: DragStartEvent) => {
@@ -164,57 +128,31 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
         >
-            <div className="flex-1 overflow-x-auto">
-                <div className="flex gap-4 h-full pb-4" style={{ minWidth: 'max-content' }}>
-                    {stages.map((stage) => {
-                        const stageLeads = getLeadsByStage(stage.id)
-                        return (
-                            <DroppableStage
-                                key={stage.id}
-                                stage={stage}
-                                className="flex-shrink-0 w-80 h-full"
-                            >
-                                <Card className={`h-full flex flex-col transition-colors duration-200 ${getStageColor(stage.color)}`}>
-                                    <div className="p-4 border-b border-slate-200 dark:border-slate-700">
-                                        <div className="flex items-center justify-between">
-                                            <h3 className="font-semibold text-slate-900 dark:text-white">
-                                                {stage.name}
-                                            </h3>
-                                            <Badge variant="secondary" className="bg-white/50 dark:bg-slate-800/50">
-                                                {stageLeads.length}
-                                            </Badge>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex-1 p-4 overflow-y-auto relative min-h-[200px]">
-                                        {stageLeads.length === 0 ? (
-                                            <p className="text-sm text-slate-500 text-center py-8">
-                                                No hay leads en esta etapa
-                                            </p>
-                                        ) : (
-                                            <div className="relative" style={{ minHeight: `${stageLeads.length * 60 + 200}px` }}>
-                                                {stageLeads.map((lead, index) => (
-                                                    <DraggableLead
-                                                        key={lead.id}
-                                                        lead={lead}
-                                                        index={index}
-                                                        totalLeads={stageLeads.length}
-                                                    />
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                </Card>
-                            </DroppableStage>
-                        )
-                    })}
-                </div>
+            <div className="flex flex-col gap-4 pb-10">
+                {stages.map((stage) => {
+                    const stageLeads = getLeadsByStage(stage.id)
+                    return (
+                        <StageAccordion
+                            key={stage.id}
+                            stage={stage}
+                            leads={stageLeads}
+                        >
+                            {stageLeads.map((lead, index) => (
+                                <DraggableLead
+                                    key={lead.id}
+                                    lead={lead}
+                                    index={index}
+                                />
+                            ))}
+                        </StageAccordion>
+                    )
+                })}
             </div>
 
             <DragOverlay>
                 {activeLead ? (
-                    <div className="w-80 rotate-2 cursor-grabbing opacity-90 shadow-2xl scale-105">
-                        <LeadCard lead={activeLead} />
+                    <div className="scale-105 cursor-grabbing shadow-2xl opacity-90">
+                        <LeadCard lead={activeLead} index={0} />
                     </div>
                 ) : null}
             </DragOverlay>
