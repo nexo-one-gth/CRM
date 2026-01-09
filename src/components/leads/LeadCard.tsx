@@ -1,22 +1,35 @@
 'use client'
 
+import { useState } from 'react'
 import { Card } from '@/components/ui/card'
 import { Phone } from 'lucide-react'
+import LeadDetailsCard from './LeadDetailsCard'
 
 type Lead = {
     id: string
     first_name: string
     last_name: string
     phone: string
+    phone_alt: string | null
     email: string | null
+    dni: string | null
+    campaign: string | null
+    source: string | null
     estimated_value: number | null
     priority: 'low' | 'medium' | 'high'
+    stage_id: string
+    notes: string | null
+    address_city: string | null
+    address_state: string | null
+    address_street: string | null
+    address_zip: string | null
     created_at: string
 }
 
 type Props = {
     lead: Lead
     index?: number
+    stages?: { id: string; name: string }[]
 }
 
 const priorityColors = {
@@ -25,13 +38,27 @@ const priorityColors = {
     high: 'from-red-500/20 to-red-600/10 border-red-400/30',
 }
 
-export default function LeadCard({ lead, index = 0 }: Props) {
+export default function LeadCard({ lead, index = 0, stages = [] }: Props) {
+    const [isExpanded, setIsExpanded] = useState(false)
+
+    // Si está expandida, mostrar LeadDetailsCard
+    if (isExpanded) {
+        return (
+            <LeadDetailsCard
+                lead={lead}
+                onClose={() => setIsExpanded(false)}
+                stages={stages}
+            />
+        )
+    }
+
     // Efecto cascada: cada card se desplaza ligeramente
     const cascadeOffset = index * 4 // 4px por cada índice
     const cascadeRotation = index * 0.5 // 0.5 grados por cada índice
 
     return (
         <Card
+            onClick={() => setIsExpanded(true)}
             className={`
                 group relative p-3 cursor-pointer
                 bg-white/10 dark:bg-slate-900/10 backdrop-blur-md 

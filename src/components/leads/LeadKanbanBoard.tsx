@@ -68,7 +68,7 @@ const DraggableLead = ({ lead, index }: { lead: Lead, index: number }) => {
             style={style}
             className={`touch-none ${isDragging ? 'opacity-0' : 'opacity-100'}`}
         >
-            <LeadCard lead={lead} index={index} />
+            <LeadCard lead={lead} index={index} stages={initialStages} />
         </div>
     )
 }
