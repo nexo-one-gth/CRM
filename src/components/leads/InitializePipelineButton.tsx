@@ -3,8 +3,8 @@
 import { Button } from '@/components/ui/button'
 import { seedPipeline } from '@/app/actions/pipeline'
 import { useState } from 'react'
-import { Loader2, Wand2 } from 'lucide-react'
-import { toast } from 'sonner' // Assuming sonner is used, or generic alert
+import { Loader2, Sparkles } from 'lucide-react'
+import { toast } from 'sonner'
 
 export default function InitializePipelineButton() {
     const [isLoading, setIsLoading] = useState(false)
@@ -23,30 +23,35 @@ export default function InitializePipelineButton() {
     }
 
     return (
-        <div className="flex flex-col items-center justify-center p-12 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50/50 dark:bg-slate-900/50">
-            <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mb-4">
-                <Wand2 className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+        <div className="flex flex-col items-center justify-center p-12 text-center max-w-lg mx-auto">
+            <div className="w-24 h-24 bg-gradient-to-tr from-blue-500/20 to-purple-500/20 rounded-3xl flex items-center justify-center mb-8 relative group">
+                <div className="absolute inset-0 bg-blue-500/10 blur-xl group-hover:blur-2xl transition-all duration-500 rounded-3xl" />
+                <Sparkles className="w-12 h-12 text-blue-600 dark:text-blue-400 relative z-10 animate-pulse" />
             </div>
-            <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">
-                Tu Pipeline está vacío
+
+            <h3 className="text-3xl font-black text-slate-900 dark:text-white mb-4 tracking-tight">
+                Impulsa tus <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">Ventas</span>
             </h3>
-            <p className="text-slate-500 text-center max-w-md mb-6">
-                Parece que aún no has configurado las etapas de tu proceso de ventas.
-                Podemos crear un pipeline estándar automáticamente por ti.
+
+            <p className="text-slate-500 dark:text-slate-400 text-lg mb-8 font-medium leading-relaxed">
+                Parece que aún no tienes configurado tu proceso comercial.
+                Podemos crear un pipeline profesional con etapas optimizadas por ti.
             </p>
+
             <Button
                 onClick={handleInitialize}
                 disabled={isLoading}
                 size="lg"
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="h-14 px-8 text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-2xl shadow-xl shadow-blue-500/20 hover:shadow-blue-500/40 hover:scale-105 transition-all duration-300"
             >
                 {isLoading ? (
                     <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Creando etapas...
+                        <Loader2 className="w-6 h-6 mr-3 animate-spin" />
+                        Configurando tu éxito...
                     </>
                 ) : (
                     <>
+                        <Sparkles className="w-6 h-6 mr-3" />
                         Inicializar Pipeline Estándar
                     </>
                 )}

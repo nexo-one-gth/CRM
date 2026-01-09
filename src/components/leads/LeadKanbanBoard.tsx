@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import LeadCard from './LeadCard'
 import StageAccordion from './StageAccordion'
 import {
@@ -14,6 +14,16 @@ import {
     PointerSensor
 } from '@dnd-kit/core'
 import { updateLeadStage } from '@/app/actions/pipeline'
+import { Input } from '@/components/ui/input'
+import { Search, Filter, X } from 'lucide-react'
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select'
+import { Button } from '@/components/ui/button'
 
 type Stage = {
     id: string
@@ -58,8 +68,7 @@ const DraggableLead = ({ lead, index }: { lead: Lead, index: number }) => {
             style={style}
             className={`touch-none ${isDragging ? 'opacity-0' : 'opacity-100'}`}
         >
-            {/* Pass index 0 to avoid stacked shadow effect */}
-            <LeadCard lead={lead} index={0} />
+            <LeadCard lead={lead} index={index} />
         </div>
     )
 }
@@ -69,6 +78,10 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
     const [leads, setLeads] = useState(initialLeads)
     const [activeLead, setActiveLead] = useState<Lead | null>(null)
 
+    // Filter states
+    const [searchTerm, setSearchTerm] = useState('')
+    const [priorityFilter, setPriorityFilter] = useState<string>('all')
+
     const sensors = useSensors(
         useSensor(PointerSensor, {
             activationConstraint: {
@@ -77,8 +90,21 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
         })
     )
 
+    const filteredLeads = useMemo(() => {
+        return leads.filter(lead => {
+            const matchesSearch =
+                `${lead.first_name} ${lead.last_name}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                lead.phone.includes(searchTerm) ||
+                lead.email?.toLowerCase().includes(searchTerm.toLowerCase())
+
+            const matchesPriority = priorityFilter === 'all' || lead.priority === priorityFilter
+
+            return matchesSearch && matchesPriority
+        })
+    }, [leads, searchTerm, priorityFilter])
+
     const getLeadsByStage = (stageId: string) => {
-        return leads.filter(lead => lead.stage_id === stageId)
+        return filteredLeads.filter(lead => lead.stage_id === stageId)
     }
 
     const handleDragStart = (event: DragStartEvent) => {
@@ -89,19 +115,16 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
 
     const handleDragEnd = async (event: DragEndEvent) => {
         const { active, over } = event
-
         setActiveLead(null)
 
         if (!over) return
 
         const activeId = active.id as string
-        const overId = over.id as string // This is the stage ID
+        const overId = over.id as string
 
         const currentLead = leads.find(l => l.id === activeId)
 
-        // If lead exists and dropped on a different stage
         if (currentLead && currentLead.stage_id !== overId) {
-            // Optimistic update
             setLeads(prev => prev.map(lead =>
                 lead.id === activeId
                     ? { ...lead, stage_id: overId }
@@ -112,7 +135,6 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
                 await updateLeadStage(activeId, overId)
             } catch (error) {
                 console.error('Failed to update lead stage:', error)
-                // Revert on error
                 setLeads(prev => prev.map(lead =>
                     lead.id === activeId
                         ? { ...lead, stage_id: currentLead.stage_id }
@@ -122,40 +144,86 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
         }
     }
 
+    const clearFilters = () => {
+        setSearchTerm('')
+        setPriorityFilter('all')
+    }
+
     return (
-        <DndContext
-            sensors={sensors}
-            onDragStart={handleDragStart}
-            onDragEnd={handleDragEnd}
-        >
-            <div className="flex flex-col gap-4 pb-10">
-                {stages.map((stage) => {
-                    const stageLeads = getLeadsByStage(stage.id)
-                    return (
-                        <StageAccordion
-                            key={stage.id}
-                            stage={stage}
-                            leads={stageLeads}
+        <div className="space-y-6">
+            {/* Filters Bar */}
+            <div className="flex flex-col sm:flex-row gap-4 bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+                <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                    <Input
+                        placeholder="Buscar por nombre, teléfono o email..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-10 bg-slate-50 dark:bg-slate-950 border-none rounded-xl"
+                    />
+                </div>
+
+                <div className="flex gap-2">
+                    <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+                        <SelectTrigger className="w-[140px] bg-slate-50 dark:bg-slate-950 border-none rounded-xl">
+                            <SelectValue placeholder="Prioridad" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Todas</SelectItem>
+                            <SelectItem value="high">Alta</SelectItem>
+                            <SelectItem value="medium">Media</SelectItem>
+                            <SelectItem value="low">Baja</SelectItem>
+                        </SelectContent>
+                    </Select>
+
+                    {(searchTerm || priorityFilter !== 'all') && (
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={clearFilters}
+                            className="rounded-xl text-slate-400 hover:text-red-500 transition-colors"
                         >
-                            {stageLeads.map((lead, index) => (
-                                <DraggableLead
-                                    key={lead.id}
-                                    lead={lead}
-                                    index={index}
-                                />
-                            ))}
-                        </StageAccordion>
-                    )
-                })}
+                            <X className="w-5 h-5" />
+                        </Button>
+                    )}
+                </div>
             </div>
 
-            <DragOverlay>
-                {activeLead ? (
-                    <div className="scale-105 cursor-grabbing shadow-2xl opacity-90">
-                        <LeadCard lead={activeLead} index={0} />
-                    </div>
-                ) : null}
-            </DragOverlay>
-        </DndContext>
+            {/* Kanban Board */}
+            <DndContext
+                sensors={sensors}
+                onDragStart={handleDragStart}
+                onDragEnd={handleDragEnd}
+            >
+                <div className="flex flex-col gap-6">
+                    {stages.map((stage) => {
+                        const stageLeads = getLeadsByStage(stage.id)
+                        return (
+                            <StageAccordion
+                                key={stage.id}
+                                stage={stage}
+                                leads={stageLeads}
+                            >
+                                {stageLeads.map((lead, index) => (
+                                    <DraggableLead
+                                        key={lead.id}
+                                        lead={lead}
+                                        index={index}
+                                    />
+                                ))}
+                            </StageAccordion>
+                        )
+                    })}
+                </div>
+
+                <DragOverlay>
+                    {activeLead ? (
+                        <div className="scale-105 cursor-grabbing shadow-2xl opacity-90 transition-transform duration-200">
+                            <LeadCard lead={activeLead} index={0} />
+                        </div>
+                    ) : null}
+                </DragOverlay>
+            </DndContext>
+        </div>
     )
 }
