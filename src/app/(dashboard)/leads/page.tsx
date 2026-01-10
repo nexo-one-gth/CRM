@@ -25,7 +25,7 @@ export default async function LeadsPage() {
             <div className="flex items-center justify-between gap-4">
                 <div>
                     <h1 className="text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                        Funnel de <span className="text-blue-600 dark:text-blue-400">Ventas</span>
+                        <span className="text-blue-600 dark:text-blue-400">Leads</span>
                     </h1>
                 </div>
                 {stages && stages.length > 0 && (

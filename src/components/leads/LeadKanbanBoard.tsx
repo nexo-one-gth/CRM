@@ -51,6 +51,7 @@ type Lead = {
     address_street: string | null
     address_zip: string | null
     created_at: string
+    updated_at: string
 }
 
 type Props = {

@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import { Card } from '@/components/ui/card'
-import { Phone, ChevronUp } from 'lucide-react'
+import { MessageCircle, Mail, ChevronUp } from 'lucide-react'
 import LeadDetailsCard from './LeadDetailsCard'
+import { Button } from '@/components/ui/button'
 
 type Lead = {
     id: string
@@ -24,6 +25,7 @@ type Lead = {
     address_street: string | null
     address_zip: string | null
     created_at: string
+    updated_at: string
 }
 
 type Props = {
@@ -50,6 +52,35 @@ const priorityConfig = {
     },
 }
 
+// Función para calcular el tiempo desde la última actualización
+const getTimeSinceUpdate = (updatedAt: string) => {
+    const now = new Date()
+    const updated = new Date(updatedAt)
+    const diffMs = now.getTime() - updated.getTime()
+    const diffMins = Math.floor(diffMs / 60000)
+    const diffHours = Math.floor(diffMs / 3600000)
+    const diffDays = Math.floor(diffMs / 86400000)
+
+    let timeText = ''
+    let colorClass = ''
+
+    if (diffMins < 60) {
+        timeText = `${diffMins}m`
+        colorClass = 'bg-green-500/20 text-green-700 dark:text-green-300 border-green-500/30'
+    } else if (diffHours < 24) {
+        timeText = `${diffHours}h`
+        colorClass = 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30'
+    } else if (diffDays <= 3) {
+        timeText = `${diffDays}d`
+        colorClass = 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-300 border-yellow-500/30'
+    } else {
+        timeText = `${diffDays}d`
+        colorClass = 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30'
+    }
+
+    return { timeText, colorClass }
+}
+
 export default function LeadCard({ lead, index = 0, stages = [] }: Props) {
     const [isExpanded, setIsExpanded] = useState(false)
 
@@ -68,17 +99,34 @@ export default function LeadCard({ lead, index = 0, stages = [] }: Props) {
     const cascadeOffset = index * 4 // 4px por cada índice
     const cascadeRotation = index * 0.5 // 0.5 grados por cada índice
 
+    const { timeText, colorClass } = getTimeSinceUpdate(lead.updated_at)
+
+    // Función para abrir WhatsApp
+    const handleWhatsApp = (e: React.MouseEvent) => {
+        e.stopPropagation()
+        const phoneNumber = lead.phone.replace(/\D/g, '')
+        window.open(`https://wa.me/${phoneNumber}`, '_blank')
+    }
+
+    // Función para abrir Email
+    const handleEmail = (e: React.MouseEvent) => {
+        e.stopPropagation()
+        if (lead.email) {
+            window.open(`mailto:${lead.email}`, '_blank')
+        }
+    }
+
     return (
         <Card
-            onClick={() => setIsExpanded(true)}
             className={`
-                group relative p-3 cursor-pointer
-                bg-white/10 dark:bg-slate-900/10 backdrop-blur-md 
-                border border-white/20 dark:border-slate-700/30
+                group relative p-4 cursor-pointer
+                bg-white/60 dark:bg-slate-900/40 backdrop-blur-md 
+                border border-slate-200/50 dark:border-slate-700/50
                 transition-all duration-300
-                hover:bg-white/20 dark:hover:bg-slate-900/20
-                hover:scale-105 hover:z-50
-                hover:shadow-2xl
+                hover:bg-white/80 dark:hover:bg-slate-900/60
+                hover:scale-[1.02] hover:z-50
+                hover:shadow-xl hover:border-blue-300/50 dark:hover:border-blue-500/50
+                rounded-xl
             `}
             style={{
                 transform: `translateY(${cascadeOffset}px) rotate(${cascadeRotation}deg)`,
@@ -92,39 +140,68 @@ export default function LeadCard({ lead, index = 0, stages = [] }: Props) {
             {/* Indicador de prioridad - borde lateral */}
             <div
                 className={`
-                    absolute left-0 top-0 bottom-0 w-1 rounded-l-lg
+                    absolute left-0 top-0 bottom-0 w-1 rounded-l-xl
                     bg-gradient-to-b ${priorityConfig[lead.priority].gradient}
                 `}
             />
 
-            <div className="pl-2 flex items-center justify-between gap-3">
-                {/* Contenido principal */}
-                <div className="flex-1 space-y-2">
-                    {/* Nombre completo */}
-                    <h4 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight truncate">
+            {/* Header: Nombre + Menú de expandir */}
+            <div className="flex items-start justify-between gap-3 mb-3 pl-2">
+                <div className="flex-1 min-w-0">
+                    <h4 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight truncate">
                         {lead.first_name} {lead.last_name}
                     </h4>
-
-                    {/* Teléfono */}
-                    <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-                        <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500/20 to-blue-600/10 backdrop-blur-sm flex items-center justify-center border border-blue-400/30 group-hover:scale-110 transition-transform duration-300">
-                            <Phone className="w-3 h-3 text-blue-600 dark:text-blue-400" />
-                        </div>
-                        <span className="font-medium truncate">{lead.phone}</span>
-                    </div>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono">
+                        #{lead.id.slice(0, 8)}
+                    </p>
                 </div>
 
-                {/* Columna derecha: Prioridad + Ícono expandir */}
-                <div className="flex flex-col items-end gap-2">
-                    {/* Badge de prioridad */}
-                    <div className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${priorityConfig[lead.priority].badge}`}>
-                        {priorityConfig[lead.priority].label}
-                    </div>
+                {/* Ícono de expandir */}
+                <button
+                    onClick={() => setIsExpanded(true)}
+                    className="w-6 h-6 rounded-lg bg-slate-100/80 dark:bg-slate-800/80 backdrop-blur-sm flex items-center justify-center border border-slate-300/50 dark:border-slate-600/50 group-hover:bg-blue-500/20 group-hover:border-blue-400/50 transition-all duration-300 hover:scale-110"
+                >
+                    <ChevronUp className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                </button>
+            </div>
 
-                    {/* Ícono de expandir */}
-                    <div className="w-5 h-5 rounded-md bg-slate-500/10 backdrop-blur-sm flex items-center justify-center border border-slate-400/20 group-hover:bg-blue-500/20 group-hover:border-blue-400/30 transition-all duration-300">
-                        <ChevronUp className="w-3 h-3 text-slate-600 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
-                    </div>
+            {/* Teléfono */}
+            <div className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 mb-3 pl-2">
+                <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center border border-slate-300/50 dark:border-slate-600/50">
+                    <MessageCircle className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
+                </div>
+                <span className="font-medium">{lead.phone}</span>
+            </div>
+
+            {/* Footer: Indicador de tiempo + Botones de acción */}
+            <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/50 dark:border-slate-700/50 pl-2">
+                {/* Indicador de tiempo sin cambios */}
+                <div className={`px-2.5 py-1 rounded-full text-xs font-bold border ${colorClass} flex items-center gap-1`}>
+                    <div className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+                    {timeText}
+                </div>
+
+                {/* Botones de acción */}
+                <div className="flex gap-1.5">
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={handleWhatsApp}
+                        className="h-8 px-3 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-green-700 dark:text-green-400 border border-green-500/30 hover:border-green-500/50 transition-all duration-300"
+                    >
+                        <MessageCircle className="w-3.5 h-3.5 mr-1" />
+                        <span className="text-xs font-semibold">WhatsApp</span>
+                    </Button>
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={handleEmail}
+                        disabled={!lead.email}
+                        className="h-8 px-3 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-400 border border-blue-500/30 hover:border-blue-500/50 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <Mail className="w-3.5 h-3.5 mr-1" />
+                        <span className="text-xs font-semibold">Email</span>
+                    </Button>
                 </div>
             </div>
         </Card>
