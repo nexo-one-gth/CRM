@@ -12,12 +12,12 @@ export default async function LeadsPage() {
         .select('*')
         .order('order', { ascending: true })
 
-    // Fetch leads with their stages
+    // Fetch leads with their stages (including updated_at for time indicator)
     const { data: leads } = await supabase
         .from('leads')
         .select('*')
         .is('deleted_at', null)
-        .order('created_at', { ascending: false })
+        .order('updated_at', { ascending: false })
 
     return (
         <div className="space-y-8 pb-10">
