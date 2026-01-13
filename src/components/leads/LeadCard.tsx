@@ -119,7 +119,7 @@ export default function LeadCard({ lead, index = 0, stages = [] }: Props) {
     return (
         <Card
             className={`
-                group relative p-4 cursor-pointer
+                group relative p-3 cursor-pointer
                 bg-white/60 dark:bg-slate-900/40 backdrop-blur-md 
                 border border-slate-200/50 dark:border-slate-700/50
                 transition-all duration-300
@@ -130,9 +130,9 @@ export default function LeadCard({ lead, index = 0, stages = [] }: Props) {
             `}
             style={{
                 transform: `translateY(${cascadeOffset}px) rotate(${cascadeRotation}deg)`,
-                marginTop: index > 0 ? '-8px' : '0',
+                marginTop: index > 0 ? '-6px' : '0',
                 boxShadow: `
-                    0 ${4 + index * 2}px ${12 + index * 4}px rgba(0, 0, 0, ${0.08 + index * 0.02}),
+                    0 ${2 + index * 1}px ${8 + index * 2}px rgba(0, 0, 0, ${0.05 + index * 0.01}),
                     0 0 0 1px rgba(255, 255, 255, 0.1)
                 `,
             }}
@@ -146,12 +146,12 @@ export default function LeadCard({ lead, index = 0, stages = [] }: Props) {
             />
 
             {/* Header: Nombre + Menú de expandir */}
-            <div className="flex items-start justify-between gap-3 mb-3 pl-2">
+            <div className="flex items-start justify-between gap-2 mb-1 pl-2">
                 <div className="flex-1 min-w-0">
-                    <h4 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight truncate">
+                    <h4 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight truncate">
                         {lead.first_name} {lead.last_name}
                     </h4>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono">
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                         #{lead.id.slice(0, 8)}
                     </p>
                 </div>
@@ -159,48 +159,48 @@ export default function LeadCard({ lead, index = 0, stages = [] }: Props) {
                 {/* Ícono de expandir */}
                 <button
                     onClick={() => setIsExpanded(true)}
-                    className="w-6 h-6 rounded-lg bg-slate-100/80 dark:bg-slate-800/80 backdrop-blur-sm flex items-center justify-center border border-slate-300/50 dark:border-slate-600/50 group-hover:bg-blue-500/20 group-hover:border-blue-400/50 transition-all duration-300 hover:scale-110"
+                    className="w-5 h-5 rounded-md bg-slate-100/80 dark:bg-slate-800/80 backdrop-blur-sm flex items-center justify-center border border-slate-300/50 dark:border-slate-600/50 group-hover:bg-blue-500/20 group-hover:border-blue-400/50 transition-all duration-300 hover:scale-110"
                 >
-                    <ChevronUp className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                    <ChevronUp className="w-3 h-3 text-slate-600 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
                 </button>
             </div>
 
             {/* Teléfono */}
-            <div className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 mb-3 pl-2">
-                <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center border border-slate-300/50 dark:border-slate-600/50">
-                    <MessageCircle className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
+            <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 mb-2 pl-2">
+                <div className="w-5 h-5 rounded-md bg-slate-100 dark:bg-slate-800 flex items-center justify-center border border-slate-300/50 dark:border-slate-600/50">
+                    <MessageCircle className="w-3 h-3 text-slate-600 dark:text-slate-400" />
                 </div>
                 <span className="font-medium">{lead.phone}</span>
             </div>
 
             {/* Footer: Indicador de tiempo + Botones de acción */}
-            <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/50 dark:border-slate-700/50 pl-2">
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/50 dark:border-slate-700/50 pl-2">
                 {/* Indicador de tiempo sin cambios */}
-                <div className={`px-2.5 py-1 rounded-full text-xs font-bold border ${colorClass} flex items-center gap-1`}>
-                    <div className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+                <div className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${colorClass} flex items-center gap-1`}>
+                    <div className="w-1 h-1 rounded-full bg-current animate-pulse" />
                     {timeText}
                 </div>
 
                 {/* Botones de acción */}
-                <div className="flex gap-1.5">
+                <div className="flex gap-1">
                     <Button
                         size="sm"
                         variant="ghost"
                         onClick={handleWhatsApp}
-                        className="h-8 px-3 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-green-700 dark:text-green-400 border border-green-500/30 hover:border-green-500/50 transition-all duration-300"
+                        className="h-6 px-2 rounded-md bg-green-500/10 hover:bg-green-500/20 text-green-700 dark:text-green-400 border border-green-500/30 hover:border-green-500/50 transition-all duration-300"
                     >
-                        <MessageCircle className="w-3.5 h-3.5 mr-1" />
-                        <span className="text-xs font-semibold">WhatsApp</span>
+                        <MessageCircle className="w-3 h-3 mr-1" />
+                        <span className="text-[10px] font-semibold">WA</span>
                     </Button>
                     <Button
                         size="sm"
                         variant="ghost"
                         onClick={handleEmail}
                         disabled={!lead.email}
-                        className="h-8 px-3 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-400 border border-blue-500/30 hover:border-blue-500/50 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="h-6 px-2 rounded-md bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-400 border border-blue-500/30 hover:border-blue-500/50 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        <Mail className="w-3.5 h-3.5 mr-1" />
-                        <span className="text-xs font-semibold">Email</span>
+                        <Mail className="w-3 h-3 mr-1" />
+                        <span className="text-[10px] font-semibold">Email</span>
                     </Button>
                 </div>
             </div>

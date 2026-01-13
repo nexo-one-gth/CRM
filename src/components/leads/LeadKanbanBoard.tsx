@@ -90,7 +90,6 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
     const [mounted, setMounted] = useState(false)
 
     // Filter states
-    const [searchTerm, setSearchTerm] = useState('')
     const [priorityFilter, setPriorityFilter] = useState<string>('all')
 
     // Fix hydration mismatch
@@ -108,14 +107,9 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
 
     const filteredLeads = useMemo(() => {
         return leads.filter(lead => {
-            const matchesSearch =
-                `${lead.first_name} ${lead.last_name}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                lead.phone.includes(searchTerm) ||
-                lead.email?.toLowerCase().includes(searchTerm.toLowerCase())
-
             const matchesPriority = priorityFilter === 'all' || lead.priority === priorityFilter
 
-            return matchesSearch && matchesPriority
+            return matchesPriority
         })
     }, [leads, searchTerm, priorityFilter])
 
@@ -161,7 +155,6 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
     }
 
     const clearFilters = () => {
-        setSearchTerm('')
         setPriorityFilter('all')
     }
 
@@ -171,17 +164,7 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
         <div className="space-y-6">
             {/* Filters Bar */}
             <div className="flex flex-col sm:flex-row gap-4 bg-white/10 dark:bg-slate-900/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 dark:border-slate-700/30 shadow-xl transition-all duration-300">
-                <div className="relative flex-1 group">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-blue-500 transition-colors duration-200" />
-                    <Input
-                        placeholder="Buscar por nombre, teléfono o email..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-10 bg-white/5 dark:bg-slate-950/20 border-white/10 dark:border-slate-800/50 rounded-xl focus-visible:ring-blue-500/20 focus-visible:border-blue-500/30 transition-all duration-300"
-                    />
-                </div>
-
-                <div className="flex gap-2">
+                <div className="flex gap-2 w-full">
                     <Select value={priorityFilter} onValueChange={setPriorityFilter}>
                         <SelectTrigger className="w-[140px] bg-white/5 dark:bg-slate-950/20 border-white/10 dark:border-slate-800/50 rounded-xl hover:bg-white/10 transition-all duration-300">
                             <SelectValue placeholder="Prioridad" />
@@ -194,7 +177,7 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
                         </SelectContent>
                     </Select>
 
-                    {(searchTerm || priorityFilter !== 'all') && (
+                    {priorityFilter !== 'all' && (
                         <Button
                             variant="ghost"
                             size="icon"
