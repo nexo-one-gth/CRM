@@ -53,6 +53,7 @@ const priorityConfig = {
 }
 
 // Función para calcular el tiempo desde la última actualización
+// Función para calcular el tiempo desde la última actualización
 const getTimeSinceUpdate = (updatedAt: string) => {
     const now = new Date()
     const updated = new Date(updatedAt)
@@ -64,9 +65,12 @@ const getTimeSinceUpdate = (updatedAt: string) => {
     let timeText = ''
     let colorClass = ''
 
-    if (diffMins < 60) {
+    if (diffMins < 1) {
+        timeText = 'Ahora'
+        colorClass = 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+    } else if (diffMins < 60) {
         timeText = `${diffMins}m`
-        colorClass = 'bg-green-500/20 text-green-700 dark:text-green-300 border-green-500/30'
+        colorClass = 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
     } else if (diffHours < 24) {
         timeText = `${diffHours}h`
         colorClass = 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30'
