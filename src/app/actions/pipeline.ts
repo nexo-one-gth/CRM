@@ -7,11 +7,12 @@ export async function seedPipeline() {
     const supabase = await createClient()
 
     const stages = [
-        { name: 'Primer Contacto', order: 1, color: '#3B82F6' },
-        { name: 'Segundo Contacto', order: 2, color: '#8B5CF6' },
-        { name: 'Cotizacion', order: 3, color: '#F59E0B' },
-        { name: 'Seguimiento', order: 4, color: '#10B981' },
-        { name: 'Cierre', order: 5, color: '#1E293B' },
+        { name: 'Contactado', order: 1, color: '#3B82F6' },
+        { name: 'Cotización', order: 2, color: '#F59E0B' },
+        { name: 'Seguimiento', order: 3, color: '#10B981' },
+        { name: 'Cierre', order: 4, color: '#EC4899' },
+        { name: 'Ganado', order: 5, color: '#22C55E' },
+        { name: 'Perdido', order: 6, color: '#EF4444' },
     ]
 
     // Limpiar etapas existentes para aplicar el nuevo flujo solicitado
