@@ -44,6 +44,13 @@ type Lead = {
     created_at: string
     updated_at: string
     messages_sent?: number
+    automation_status?: {
+        status: 'pending' | 'active' | 'completed' | 'expired' | 'failed'
+        message_count: number
+        last_message_at: string | null
+        workflow_id: string | null
+        sla_expires_at: string | null
+    }
 }
 
 type Props = {
@@ -51,7 +58,7 @@ type Props = {
     initialLeads: Lead[]
 }
 
-const DraggableLead = ({ lead, index, stages }: { lead: Lead, index: number, stages: Stage[] }) => {
+const DraggableLead = ({ lead, index, stages, stageName }: { lead: Lead, index: number, stages: Stage[], stageName: string }) => {
     const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
         id: lead.id,
         data: { lead, index }
@@ -70,7 +77,7 @@ const DraggableLead = ({ lead, index, stages }: { lead: Lead, index: number, sta
             style={style}
             className={`touch-none ${isDragging ? 'opacity-0' : 'opacity-100'}`}
         >
-            <LeadCard lead={lead} index={index} stages={stages} />
+            <LeadCard lead={lead} index={index} stages={stages} stageName={stageName} />
         </div>
     )
 }
@@ -230,6 +237,7 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
                                         lead={lead}
                                         index={index}
                                         stages={stages}
+                                        stageName={stage.name}
                                     />
                                 ))}
                             </StageAccordion>
@@ -240,7 +248,12 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
                 <DragOverlay>
                     {activeLead ? (
                         <div className="scale-105 cursor-grabbing shadow-2xl opacity-90 transition-transform duration-200">
-                            <LeadCard lead={activeLead} index={0} />
+                            <LeadCard
+                                lead={activeLead}
+                                index={0}
+                                stages={stages}
+                                stageName={stages.find(s => s.id === activeLead.stage_id)?.name}
+                            />
                         </div>
                     ) : null}
                 </DragOverlay>
