@@ -90,7 +90,7 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
     const [mounted, setMounted] = useState(false)
 
     // Filter states
-    const [priorityFilter, setPriorityFilter] = useState<string>('all')
+    const [selectedStage, setSelectedStage] = useState<string>('Todos')
 
     // Fix hydration mismatch
     useEffect(() => {
@@ -105,13 +105,11 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
         })
     )
 
+    // In the new implementation we don't filter leads individually, but stages.
+    // However, we keep this for compatibility if we add other filters later.
     const filteredLeads = useMemo(() => {
-        return leads.filter(lead => {
-            const matchesPriority = priorityFilter === 'all' || lead.priority === priorityFilter
-
-            return matchesPriority
-        })
-    }, [leads, priorityFilter])
+        return leads
+    }, [leads])
 
     const getLeadsByStage = (stageId: string) => {
         return filteredLeads.filter(lead => lead.stage_id === stageId)
@@ -154,53 +152,56 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
         }
     }
 
-    const clearFilters = () => {
-        setPriorityFilter('all')
-    }
-
-    // Filter stages requested by user: Contactado, Cotización, Seguimiento, Cierre
+    // Filter stages requested by user
     const visibleStages = useMemo(() => {
         const allowedStages = ['Contactado', 'Cotización', 'Seguimiento', 'Cierre']
-        return stages.filter(stage => allowedStages.includes(stage.name))
-    }, [stages])
+        let stagesToShow = stages.filter(stage => allowedStages.includes(stage.name))
+
+        if (selectedStage !== 'Todos') {
+            stagesToShow = stagesToShow.filter(stage => stage.name === selectedStage)
+        }
+        return stagesToShow
+    }, [stages, selectedStage])
+
+    // Calculate visible leads count based on visible stages
+    const visibleLeadsCount = useMemo(() => {
+        if (!mounted) return 0
+        const visibleStageIds = visibleStages.map(s => s.id)
+        return filteredLeads.filter(l => visibleStageIds.includes(l.stage_id)).length
+    }, [visibleStages, filteredLeads, mounted])
+
+    const STAGE_FILTERS = ['Todos', 'Contactado', 'Cotización', 'Seguimiento', 'Cierre']
 
     if (!mounted) return null
 
     return (
         <div className="space-y-6">
-            {/* Filters Bar - Clean & Minimalist */}
-            <div className="flex items-center justify-between pb-2 border-b border-slate-200/50 dark:border-slate-800/50">
-                <div className="flex items-center gap-3">
-                    <span className="text-sm font-medium text-slate-500 dark:text-slate-400">Filtrar por:</span>
-                    <div className="flex gap-2">
-                        <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-                            <SelectTrigger className="w-[140px] h-9 text-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-lg hover:border-slate-300 dark:hover:border-slate-700 transition-colors focus:ring-1 focus:ring-slate-300 dark:focus:ring-slate-700">
-                                <SelectValue placeholder="Prioridad" />
-                            </SelectTrigger>
-                            <SelectContent className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-slate-200 dark:border-slate-800">
-                                <SelectItem value="all">Todas las prioridades</SelectItem>
-                                <SelectItem value="high">Alta Prioridad</SelectItem>
-                                <SelectItem value="medium">Media Prioridad</SelectItem>
-                                <SelectItem value="low">Baja Prioridad</SelectItem>
-                            </SelectContent>
-                        </Select>
-
-                        {priorityFilter !== 'all' && (
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={clearFilters}
-                                className="h-9 px-2 text-xs text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-lg transition-colors"
-                            >
-                                <X className="w-4 h-4 mr-1" />
-                                Limpiar
-                            </Button>
-                        )}
+            {/* Filters Bar - Pills Design */}
+            <div className="flex flex-col gap-4 pb-2 border-b border-slate-200/50 dark:border-slate-800/50">
+                <div className="flex items-center justify-between">
+                    <div className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                        Filtrar por etapa:
+                    </div>
+                    <div className="text-xs text-slate-400">
+                        {visibleLeadsCount} leads visibles
                     </div>
                 </div>
 
-                <div className="text-xs text-slate-400">
-                    {filteredLeads.length} leads visibles
+                <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                    {STAGE_FILTERS.map((filter) => (
+                        <button
+                            key={filter}
+                            onClick={() => setSelectedStage(filter)}
+                            className={`
+                                px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200
+                                ${selectedStage === filter
+                                    ? 'bg-slate-900 text-white shadow-lg shadow-slate-900/20 dark:bg-slate-100 dark:text-slate-900 dark:shadow-slate-100/20'
+                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700'}
+                            `}
+                        >
+                            {filter}
+                        </button>
+                    ))}
                 </div>
             </div>
 
