@@ -3,6 +3,8 @@ import LeadKanbanBoard from '@/components/leads/LeadKanbanBoard'
 import NewLeadDialog from '@/components/leads/NewLeadDialog'
 import InitializePipelineButton from '@/components/leads/InitializePipelineButton'
 
+export const dynamic = 'force-dynamic'
+
 export default async function LeadsPage() {
     const supabase = await createClient()
 
