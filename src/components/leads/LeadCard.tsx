@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Card } from '@/components/ui/card'
-import { MessageCircle, Mail, ChevronUp } from 'lucide-react'
+import { MessageCircle, Mail, ChevronUp, Phone } from 'lucide-react'
 import LeadDetailsCard from './LeadDetailsCard'
 import { Button } from '@/components/ui/button'
 
@@ -26,6 +26,7 @@ type Lead = {
     address_zip: string | null
     created_at: string
     updated_at: string
+    messages_sent?: number // New field
 }
 
 type Props = {
@@ -52,37 +53,21 @@ const priorityConfig = {
     },
 }
 
-// Función para calcular el tiempo desde la última actualización
-// Función para calcular el tiempo desde la última actualización
-const getTimeSinceUpdate = (updatedAt: string) => {
-    const now = new Date()
-    const updated = new Date(updatedAt)
-    const diffMs = now.getTime() - updated.getTime()
-    const diffMins = Math.floor(diffMs / 60000)
-    const diffHours = Math.floor(diffMs / 3600000)
-    const diffDays = Math.floor(diffMs / 86400000)
-
-    let timeText = ''
-    let colorClass = ''
-
-    if (diffMins < 1) {
-        timeText = 'Ahora'
-        colorClass = 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-    } else if (diffMins < 60) {
-        timeText = `${diffMins}m`
-        colorClass = 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-    } else if (diffHours < 24) {
-        timeText = `${diffHours}h`
-        colorClass = 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30'
-    } else if (diffDays <= 3) {
-        timeText = `${diffDays}d`
-        colorClass = 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-300 border-yellow-500/30'
-    } else {
-        timeText = `${diffDays}d`
-        colorClass = 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30'
+// Helper to get message badge visualization
+const getMessageBadge = (count: number = 0) => {
+    // 0-3: Normal (Blue/Green), 4+: SLA Limit (Red)
+    if (count >= 4) {
+        return {
+            text: `${count} Msjs`,
+            colorClass: 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30 animate-pulse',
+            iconColor: 'bg-red-500'
+        }
     }
-
-    return { timeText, colorClass }
+    return {
+        text: `${count} Msjs`,
+        colorClass: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20',
+        iconColor: 'bg-blue-500'
+    }
 }
 
 export default function LeadCard({ lead, index = 0, stages = [] }: Props) {
@@ -103,7 +88,14 @@ export default function LeadCard({ lead, index = 0, stages = [] }: Props) {
     const cascadeOffset = index * 4 // 4px por cada índice
     const cascadeRotation = index * 0.5 // 0.5 grados por cada índice
 
-    const { timeText, colorClass } = getTimeSinceUpdate(lead.updated_at)
+    const { text: messageText, colorClass: messageColors, iconColor: messageIconBg } = getMessageBadge(lead.messages_sent || 0)
+
+    // Función para realizar llamada
+    const handleCall = (e: React.MouseEvent) => {
+        e.stopPropagation()
+        const phoneNumber = lead.phone.replace(/\D/g, '')
+        window.open(`tel:${phoneNumber}`, '_self')
+    }
 
     // Función para abrir WhatsApp
     const handleWhatsApp = (e: React.MouseEvent) => {
@@ -123,14 +115,14 @@ export default function LeadCard({ lead, index = 0, stages = [] }: Props) {
     return (
         <Card
             className={`
-                group relative p-3 cursor-pointer
+                group relative p-2.5 cursor-pointer
                 bg-white/60 dark:bg-slate-900/40 backdrop-blur-md 
                 border border-slate-200/50 dark:border-slate-700/50
                 transition-all duration-300
                 hover:bg-white/80 dark:hover:bg-slate-900/60
                 hover:scale-[1.02] hover:z-50
                 hover:shadow-xl hover:border-blue-300/50 dark:hover:border-blue-500/50
-                rounded-xl
+                rounded-lg
             `}
             style={{
                 transform: `translateY(${cascadeOffset}px) rotate(${cascadeRotation}deg)`,
@@ -144,45 +136,39 @@ export default function LeadCard({ lead, index = 0, stages = [] }: Props) {
             {/* Indicador de prioridad - borde lateral */}
             <div
                 className={`
-                    absolute left-0 top-0 bottom-0 w-1 rounded-l-xl
+                    absolute left-0 top-0 bottom-0 w-1 rounded-l-lg
                     bg-gradient-to-b ${priorityConfig[lead.priority].gradient}
                 `}
             />
 
-            {/* Header: Nombre + Menú de expandir */}
-            <div className="flex items-start justify-between gap-2 mb-1 pl-2">
+            {/* Header: Nombre + Menú de expandir - Clickable Area */}
+            <div
+                className="flex items-start justify-between gap-2 mb-0.5 pl-2 cursor-pointer"
+                onClick={() => setIsExpanded(true)}
+            >
                 <div className="flex-1 min-w-0">
-                    <h4 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight truncate">
+                    <h4 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight truncate">
                         {lead.first_name} {lead.last_name}
                     </h4>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                    <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono mt-0.5">
                         #{lead.id.slice(0, 8)}
                     </p>
                 </div>
 
                 {/* Ícono de expandir */}
                 <button
-                    onClick={() => setIsExpanded(true)}
-                    className="w-5 h-5 rounded-md bg-slate-100/80 dark:bg-slate-800/80 backdrop-blur-sm flex items-center justify-center border border-slate-300/50 dark:border-slate-600/50 group-hover:bg-blue-500/20 group-hover:border-blue-400/50 transition-all duration-300 hover:scale-110"
+                    className="w-5 h-5 rounded bg-slate-100/80 dark:bg-slate-800/80 backdrop-blur-sm flex items-center justify-center border border-slate-300/50 dark:border-slate-600/50 group-hover:bg-blue-500/20 group-hover:border-blue-400/50 transition-all duration-300 hover:scale-110"
                 >
                     <ChevronUp className="w-3 h-3 text-slate-600 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
                 </button>
             </div>
 
-            {/* Teléfono */}
-            <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 mb-2 pl-2">
-                <div className="w-5 h-5 rounded-md bg-slate-100 dark:bg-slate-800 flex items-center justify-center border border-slate-300/50 dark:border-slate-600/50">
-                    <MessageCircle className="w-3 h-3 text-slate-600 dark:text-slate-400" />
-                </div>
-                <span className="font-medium">{lead.phone}</span>
-            </div>
-
-            {/* Footer: Indicador de tiempo + Botones de acción */}
-            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/50 dark:border-slate-700/50 pl-2">
-                {/* Indicador de tiempo sin cambios */}
-                <div className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${colorClass} flex items-center gap-1`}>
-                    <div className="w-1 h-1 rounded-full bg-current animate-pulse" />
-                    {timeText}
+            {/* Footer: Indicador de Mensajes + Botones de acción */}
+            <div className="flex items-center justify-between gap-1 pt-1 border-t border-slate-200/50 dark:border-slate-700/50 pl-2 mt-1">
+                {/* Indicador de Mensajes */}
+                <div className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${messageColors} flex items-center gap-1.5`}>
+                    <div className={`w-1 h-1 rounded-full ${messageIconBg}`} />
+                    {messageText}
                 </div>
 
                 {/* Botones de acción */}
@@ -190,21 +176,30 @@ export default function LeadCard({ lead, index = 0, stages = [] }: Props) {
                     <Button
                         size="sm"
                         variant="ghost"
-                        onClick={handleWhatsApp}
-                        className="h-6 px-2 rounded-md bg-green-500/10 hover:bg-green-500/20 text-green-700 dark:text-green-400 border border-green-500/30 hover:border-green-500/50 transition-all duration-300"
+                        onClick={handleCall}
+                        className="h-5 px-1.5 rounded bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-400 border border-indigo-500/30 hover:border-indigo-500/50 transition-all duration-300"
+                        title="Llamar"
                     >
-                        <MessageCircle className="w-3 h-3 mr-1" />
-                        <span className="text-[10px] font-semibold">WA</span>
+                        <Phone className="w-2.5 h-2.5" />
+                    </Button>
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={handleWhatsApp}
+                        className="h-5 px-1.5 rounded bg-green-500/10 hover:bg-green-500/20 text-green-700 dark:text-green-400 border border-green-500/30 hover:border-green-500/50 transition-all duration-300"
+                        title="WhatsApp"
+                    >
+                        <MessageCircle className="w-2.5 h-2.5" />
                     </Button>
                     <Button
                         size="sm"
                         variant="ghost"
                         onClick={handleEmail}
                         disabled={!lead.email}
-                        className="h-6 px-2 rounded-md bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-400 border border-blue-500/30 hover:border-blue-500/50 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="h-5 px-1.5 rounded bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-400 border border-blue-500/30 hover:border-blue-500/50 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                        title="Email"
                     >
-                        <Mail className="w-3 h-3 mr-1" />
-                        <span className="text-[10px] font-semibold">Email</span>
+                        <Mail className="w-2.5 h-2.5" />
                     </Button>
                 </div>
             </div>

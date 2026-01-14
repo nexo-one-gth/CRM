@@ -43,6 +43,7 @@ type Lead = {
     address_zip: string | null
     created_at: string
     updated_at: string
+    messages_sent?: number
 }
 
 type Props = {

@@ -2,9 +2,7 @@
 
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Phone, Mail, FileText, MapPin, Calendar, Edit, MessageCircle, ChevronDown } from 'lucide-react'
-import { formatDistanceToNow } from 'date-fns'
-import { es } from 'date-fns/locale'
+import { Phone, Mail, MessageCircle, MoreHorizontal, FileText, LayoutGrid } from 'lucide-react'
 import { useState } from 'react'
 import EditLeadDialog from './EditLeadDialog'
 
@@ -28,6 +26,7 @@ type Lead = {
     address_zip: string | null
     created_at: string
     updated_at: string
+    messages_sent?: number
 }
 
 type Props = {
@@ -36,183 +35,191 @@ type Props = {
     stages: { id: string; name: string }[]
 }
 
-const priorityConfig = {
-    low: {
-        border: 'border-l-4 border-slate-500',
-        badge: 'bg-slate-500/20 text-slate-700 dark:text-slate-300 border-slate-500/30',
-        label: 'Baja Prioridad'
-    },
-    medium: {
-        border: 'border-l-4 border-orange-500',
-        badge: 'bg-orange-500/20 text-orange-700 dark:text-orange-300 border-orange-500/30',
-        label: 'Media Prioridad'
-    },
-    high: {
-        border: 'border-l-4 border-red-500',
-        badge: 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30',
-        label: 'Alta Prioridad'
-    },
+// Helper to get message badge visualization (Same as LeadCard)
+const getMessageBadge = (count: number = 0) => {
+    // 0-3: Normal (Blue/Green), 4+: SLA Limit (Red)
+    if (count >= 4) {
+        return {
+            text: `${count} Msjs`,
+            colorClass: 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30 animate-pulse',
+            iconColor: 'bg-red-500'
+        }
+    }
+    return {
+        text: `${count} Msjs`,
+        colorClass: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20',
+        iconColor: 'bg-blue-500'
+    }
 }
 
 const LeadDetailsCard = ({ lead, onClose, stages }: Props) => {
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
 
-    const timeAgo = formatDistanceToNow(new Date(lead.created_at), {
-        addSuffix: true,
-        locale: es,
-    })
+    const { text: messageText, colorClass: messageColors, iconColor: messageIconBg } = getMessageBadge(lead.messages_sent || 0)
 
-    const handleWhatsApp = () => {
-        const message = encodeURIComponent(`Hola ${lead.first_name}, te contacto desde DocSpot`)
-        window.open(`https://wa.me/${lead.phone.replace(/\D/g, '')}?text=${message}`, '_blank')
+    const handleWhatsApp = (e: React.MouseEvent) => {
+        e.stopPropagation()
+        const phoneNumber = lead.phone.replace(/\D/g, '')
+        window.open(`https://wa.me/${phoneNumber}`, '_blank')
+    }
+
+    const handleCall = (e: React.MouseEvent) => {
+        e.stopPropagation()
+        const phoneNumber = lead.phone.replace(/\D/g, '')
+        window.open(`tel:${phoneNumber}`, '_self')
+    }
+
+    const handleEmail = (e: React.MouseEvent) => {
+        e.stopPropagation()
+        if (lead.email) {
+            window.open(`mailto:${lead.email}`, '_blank')
+        }
+    }
+
+    const handleEdit = (e: React.MouseEvent) => {
+        e.stopPropagation()
+        setIsEditDialogOpen(true)
     }
 
     return (
         <>
             <Card
                 className={`
-                    ${priorityConfig[lead.priority].border}
-                    bg-white/10 dark:bg-slate-900/10 backdrop-blur-md 
-                    border-r border-t border-b border-white/20 dark:border-slate-700/30
-                    shadow-xl
-                    overflow-hidden
-                    transform scale-110
-                    min-h-[280px]
+                    group relative p-2.5 cursor-default
+                    bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl
+                    border border-blue-200/50 dark:border-blue-700/30
+                    shadow-2xl
+                    rounded-lg
+                    transform transition-all duration-200
+                    z-50
+                    scale-[1.02]
                 `}
             >
-                {/* Header - Clickeable para cerrar */}
+                {/* Header: Nombre + Botón Editar (...) */}
                 <div
+                    className="flex items-start justify-between gap-2 mb-3 pl-2 cursor-pointer"
                     onClick={onClose}
-                    className="p-4 bg-gradient-to-r from-slate-50/50 to-transparent dark:from-slate-800/50 border-b border-white/10 dark:border-slate-700/30 cursor-pointer hover:bg-slate-100/20 dark:hover:bg-slate-800/30 transition-colors"
+                    title="Clic para cerrar"
                 >
-                    <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1">
-                            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">
-                                {lead.first_name} {lead.last_name}
-                            </h3>
-                            <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-                                <Calendar className="w-3 h-3" />
-                                <span>{timeAgo}</span>
-                                {lead.campaign && (
-                                    <>
-                                        <span>•</span>
-                                        <span className="font-medium">{lead.campaign}</span>
-                                    </>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Columna derecha: Prioridad + Ícono colapsar */}
-                        <div className="flex items-center gap-3">
-                            {/* Badge de prioridad */}
-                            <div className={`px-3 py-1 rounded-full text-xs font-bold border ${priorityConfig[lead.priority].badge}`}>
-                                {priorityConfig[lead.priority].label}
-                            </div>
-
-                            {/* Ícono de colapsar */}
-                            <div className="w-6 h-6 rounded-md bg-slate-500/10 backdrop-blur-sm flex items-center justify-center border border-slate-400/20 hover:bg-blue-500/20 hover:border-blue-400/30 transition-all duration-300">
-                                <ChevronDown className="w-4 h-4 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400" />
-                            </div>
-                        </div>
+                    <div className="flex-1 min-w-0">
+                        <h3 className="font-bold text-lg text-slate-900 dark:text-white leading-tight">
+                            {lead.first_name} {lead.last_name}
+                        </h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
+                            #{lead.id.slice(0, 8)}
+                        </p>
                     </div>
+
+                    {/* Botón Editar */}
+                    <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={handleEdit}
+                        className="h-8 w-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors"
+                        title="Editar Lead"
+                    >
+                        <MoreHorizontal className="w-5 h-5" />
+                    </Button>
                 </div>
 
-                {/* Contenido */}
-                <div className="p-5 space-y-4">
-                    {/* Información de contacto */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        {lead.email && (
-                            <div className="flex items-center gap-3 text-sm">
-                                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500/20 to-blue-600/10 backdrop-blur-sm flex items-center justify-center border border-blue-400/30">
-                                    <Mail className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">Email</p>
-                                    <p className="font-medium text-slate-900 dark:text-white truncate">{lead.email}</p>
-                                </div>
-                            </div>
-                        )}
-
-                        <div className="flex items-center gap-3 text-sm">
-                            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-green-500/20 to-green-600/10 backdrop-blur-sm flex items-center justify-center border border-green-400/30">
-                                <Phone className="w-4 h-4 text-green-600 dark:text-green-400" />
+                {/* Contenido Principal: Datos Específicos */}
+                <div className="pl-2 pr-1 space-y-2.5 mb-3">
+                    {/* Email */}
+                    {lead.email && (
+                        <div className="flex items-center gap-3 text-sm group/item">
+                            <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                                <Mail className="w-4 h-4" />
                             </div>
                             <div className="flex-1 min-w-0">
-                                <p className="text-xs text-slate-500 dark:text-slate-400">Celular</p>
-                                <p className="font-medium text-slate-900 dark:text-white">{lead.phone}</p>
-                            </div>
-                        </div>
-
-                        {lead.phone_alt && (
-                            <div className="flex items-center gap-3 text-sm">
-                                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-green-500/20 to-green-600/10 backdrop-blur-sm flex items-center justify-center border border-green-400/30">
-                                    <Phone className="w-4 h-4 text-green-600 dark:text-green-400" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">Teléfono Alternativo</p>
-                                    <p className="font-medium text-slate-900 dark:text-white">{lead.phone_alt}</p>
-                                </div>
-                            </div>
-                        )}
-
-                        {lead.dni && (
-                            <div className="flex items-center gap-3 text-sm">
-                                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-purple-500/20 to-purple-600/10 backdrop-blur-sm flex items-center justify-center border border-purple-400/30">
-                                    <FileText className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">DNI</p>
-                                    <p className="font-medium text-slate-900 dark:text-white">{lead.dni}</p>
-                                </div>
-                            </div>
-                        )}
-
-                        {(lead.address_city || lead.address_state) && (
-                            <div className="flex items-center gap-3 text-sm md:col-span-2">
-                                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-orange-500/20 to-orange-600/10 backdrop-blur-sm flex items-center justify-center border border-orange-400/30">
-                                    <MapPin className="w-4 h-4 text-orange-600 dark:text-orange-400" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">Ubicación</p>
-                                    <p className="font-medium text-slate-900 dark:text-white">
-                                        {[lead.address_city, lead.address_state].filter(Boolean).join(', ')}
-                                    </p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-
-                    {lead.notes && (
-                        <div className="flex items-start gap-3 text-sm pt-2 border-t border-white/10 dark:border-slate-700/30">
-                            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-slate-500/20 to-slate-600/10 backdrop-blur-sm flex items-center justify-center border border-slate-400/30">
-                                <MessageCircle className="w-4 h-4 text-slate-600 dark:text-slate-400" />
-                            </div>
-                            <div className="flex-1">
-                                <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Notas</p>
-                                <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{lead.notes}</p>
+                                <p className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Email</p>
+                                <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate select-all">
+                                    {lead.email}
+                                </p>
                             </div>
                         </div>
                     )}
 
-                    {/* Botones de acción */}
-                    <div className="flex flex-wrap gap-2 pt-3 border-t border-white/10 dark:border-slate-700/30">
-                        <Button
-                            onClick={handleWhatsApp}
-                            className="flex-1 bg-green-600 hover:bg-green-700 text-white shadow-lg hover:shadow-xl transition-all"
-                            size="default"
-                        >
-                            <MessageCircle className="w-4 h-4 mr-2" />
-                            WhatsApp
-                        </Button>
+                    {/* Celular */}
+                    <div className="flex items-center gap-3 text-sm group/item">
+                        <div className="w-8 h-8 rounded-lg bg-green-500/10 flex items-center justify-center text-green-600 dark:text-green-400">
+                            <Phone className="w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            <p className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Celular</p>
+                            <p className="text-sm font-medium text-slate-900 dark:text-slate-100 select-all">
+                                {lead.phone}
+                            </p>
+                        </div>
+                    </div>
 
+                    {/* DNI */}
+                    {lead.dni && (
+                        <div className="flex items-center gap-3 text-sm group/item">
+                            <div className="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-600 dark:text-purple-400">
+                                <FileText className="w-4 h-4" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">DNI</p>
+                                <p className="text-sm font-medium text-slate-900 dark:text-slate-100 select-all">
+                                    {lead.dni}
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Prepaga / Campaña */}
+                    {lead.campaign && (
+                        <div className="flex items-center gap-3 text-sm group/item">
+                            <div className="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center text-orange-600 dark:text-orange-400">
+                                <LayoutGrid className="w-4 h-4" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Interés / Prepaga</p>
+                                <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                                    {lead.campaign}
+                                </p>
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+                {/* Footer: Idéntico a LeadCard (Mensajes + Acciones) */}
+                <div className="flex items-center justify-between gap-1 pt-2 border-t border-slate-200/50 dark:border-slate-700/50 pl-2 mt-1">
+                    {/* Indicador de Mensajes */}
+                    <div className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${messageColors} flex items-center gap-1.5`}>
+                        <div className={`w-1 h-1 rounded-full ${messageIconBg}`} />
+                        {messageText}
+                    </div>
+
+                    {/* Botones de acción */}
+                    <div className="flex gap-1">
                         <Button
-                            onClick={() => setIsEditDialogOpen(true)}
-                            variant="outline"
-                            className="flex-1 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-md hover:shadow-lg transition-all"
-                            size="default"
+                            size="sm"
+                            variant="ghost"
+                            onClick={handleCall}
+                            className="h-6 px-1.5 rounded bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-400 border border-indigo-500/30 hover:border-indigo-500/50 transition-all duration-300"
+                            title="Llamar"
                         >
-                            <Edit className="w-4 h-4 mr-2" />
-                            Editar
+                            <Phone className="w-3 h-3" />
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={handleWhatsApp}
+                            className="h-6 px-1.5 rounded bg-green-500/10 hover:bg-green-500/20 text-green-700 dark:text-green-400 border border-green-500/30 hover:border-green-500/50 transition-all duration-300"
+                            title="WhatsApp"
+                        >
+                            <MessageCircle className="w-3 h-3" />
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={handleEmail}
+                            disabled={!lead.email}
+                            className="h-6 px-1.5 rounded bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-400 border border-blue-500/30 hover:border-blue-500/50 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                            title="Email"
+                        >
+                            <Mail className="w-3 h-3" />
                         </Button>
                     </div>
                 </div>
