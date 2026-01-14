@@ -14,16 +14,7 @@ import {
     PointerSensor
 } from '@dnd-kit/core'
 import { updateLeadStage } from '@/app/actions/pipeline'
-import { Input } from '@/components/ui/input'
-import { Search, Filter, X } from 'lucide-react'
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select'
-import { Button } from '@/components/ui/button'
+
 
 type Stage = {
     id: string
@@ -152,9 +143,23 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
         }
     }
 
+    // Dynamic filters based on actual DB content + Whitelist
+    const STAGE_FILTERS = useMemo(() => {
+        // Broad whitelist to include potential legacy names or variations
+        const WHITELIST = ['Contactado', 'Primer Contacto', 'Segundo Contacto', 'Cotización', 'Cotizacion', 'Seguimiento', 'Cierre']
+
+        // Get names that actually exist in the DB stages
+        const existingNames = stages
+            .map(s => s.name)
+            .filter(name => WHITELIST.includes(name))
+
+        // Return 'Todos' + unique existing names
+        return ['Todos', ...Array.from(new Set(existingNames))]
+    }, [stages])
+
     // Filter stages requested by user
     const visibleStages = useMemo(() => {
-        const allowedStages = ['Contactado', 'Cotización', 'Seguimiento', 'Cierre']
+        const allowedStages = ['Contactado', 'Primer Contacto', 'Segundo Contacto', 'Cotización', 'Cotizacion', 'Seguimiento', 'Cierre']
         let stagesToShow = stages.filter(stage => allowedStages.includes(stage.name))
 
         if (selectedStage !== 'Todos') {
@@ -169,8 +174,6 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
         const visibleStageIds = visibleStages.map(s => s.id)
         return filteredLeads.filter(l => visibleStageIds.includes(l.stage_id)).length
     }, [visibleStages, filteredLeads, mounted])
-
-    const STAGE_FILTERS = ['Todos', 'Contactado', 'Cotización', 'Seguimiento', 'Cierre']
 
     if (!mounted) return null
 

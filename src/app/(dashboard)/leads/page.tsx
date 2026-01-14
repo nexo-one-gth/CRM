@@ -14,6 +14,8 @@ export default async function LeadsPage() {
         .select('*')
         .order('order', { ascending: true })
 
+    console.log('DEBUG: Stages fetched from DB:', stages)
+
     // Fetch leads with their stages (including updated_at for time indicator)
     const { data: leads } = await supabase
         .from('leads')
