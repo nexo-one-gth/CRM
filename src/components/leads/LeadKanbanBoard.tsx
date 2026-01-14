@@ -111,7 +111,7 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
 
             return matchesPriority
         })
-    }, [leads, searchTerm, priorityFilter])
+    }, [leads, priorityFilter])
 
     const getLeadsByStage = (stageId: string) => {
         return filteredLeads.filter(lead => lead.stage_id === stageId)
