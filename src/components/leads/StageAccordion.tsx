@@ -15,7 +15,7 @@ type StageAccordionProps = {
 }
 
 export default function StageAccordion({ stage, leads, children }: StageAccordionProps) {
-    const [isOpen, setIsOpen] = useState(true)
+    const [isOpen, setIsOpen] = useState(false)
     const { setNodeRef, isOver } = useDroppable({
         id: stage.id,
     })
