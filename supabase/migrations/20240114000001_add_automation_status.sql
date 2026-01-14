@@ -1,0 +1,1 @@
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS automation_status JSONB DEFAULT '{"status": "pending", "message_count": 0, "last_message_at": null}'::jsonb;
