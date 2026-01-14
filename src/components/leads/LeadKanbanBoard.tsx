@@ -158,35 +158,49 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
         setPriorityFilter('all')
     }
 
+    // Filter stages requested by user: Contactado, Cotización, Seguimiento, Cierre
+    const visibleStages = useMemo(() => {
+        const allowedStages = ['Contactado', 'Cotización', 'Seguimiento', 'Cierre']
+        return stages.filter(stage => allowedStages.includes(stage.name))
+    }, [stages])
+
     if (!mounted) return null
 
     return (
         <div className="space-y-6">
-            {/* Filters Bar */}
-            <div className="flex flex-col sm:flex-row gap-4 bg-white/10 dark:bg-slate-900/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 dark:border-slate-700/30 shadow-xl transition-all duration-300">
-                <div className="flex gap-2 w-full">
-                    <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-                        <SelectTrigger className="w-[140px] bg-white/5 dark:bg-slate-950/20 border-white/10 dark:border-slate-800/50 rounded-xl hover:bg-white/10 transition-all duration-300">
-                            <SelectValue placeholder="Prioridad" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-white/20 dark:border-slate-800">
-                            <SelectItem value="all">Todas</SelectItem>
-                            <SelectItem value="high">Alta</SelectItem>
-                            <SelectItem value="medium">Media</SelectItem>
-                            <SelectItem value="low">Baja</SelectItem>
-                        </SelectContent>
-                    </Select>
+            {/* Filters Bar - Clean & Minimalist */}
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200/50 dark:border-slate-800/50">
+                <div className="flex items-center gap-3">
+                    <span className="text-sm font-medium text-slate-500 dark:text-slate-400">Filtrar por:</span>
+                    <div className="flex gap-2">
+                        <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+                            <SelectTrigger className="w-[140px] h-9 text-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-lg hover:border-slate-300 dark:hover:border-slate-700 transition-colors focus:ring-1 focus:ring-slate-300 dark:focus:ring-slate-700">
+                                <SelectValue placeholder="Prioridad" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-slate-200 dark:border-slate-800">
+                                <SelectItem value="all">Todas las prioridades</SelectItem>
+                                <SelectItem value="high">Alta Prioridad</SelectItem>
+                                <SelectItem value="medium">Media Prioridad</SelectItem>
+                                <SelectItem value="low">Baja Prioridad</SelectItem>
+                            </SelectContent>
+                        </Select>
 
-                    {priorityFilter !== 'all' && (
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={clearFilters}
-                            className="rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition-all duration-300"
-                        >
-                            <X className="w-5 h-5" />
-                        </Button>
-                    )}
+                        {priorityFilter !== 'all' && (
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={clearFilters}
+                                className="h-9 px-2 text-xs text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-lg transition-colors"
+                            >
+                                <X className="w-4 h-4 mr-1" />
+                                Limpiar
+                            </Button>
+                        )}
+                    </div>
+                </div>
+
+                <div className="text-xs text-slate-400">
+                    {filteredLeads.length} leads visibles
                 </div>
             </div>
 
@@ -196,8 +210,8 @@ export default function LeadKanbanBoard({ initialStages, initialLeads }: Props) 
                 onDragStart={handleDragStart}
                 onDragEnd={handleDragEnd}
             >
-                <div className="flex flex-col gap-6">
-                    {stages.map((stage) => {
+                <div className="flex flex-col gap-4">
+                    {visibleStages.map((stage) => {
                         const stageLeads = getLeadsByStage(stage.id)
                         return (
                             <StageAccordion
