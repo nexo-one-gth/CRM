@@ -54,20 +54,20 @@ Este script te ayudará a:
 npx supabase login
 
 # 2. Vincular el proyecto
-npx supabase link --project-ref xcdlavjfosbvjglrazr
+npx supabase link --project-ref xcdlavjfosbjvjglrazr
 
 # 3. Aplicar las migraciones
 npm run db:push
 
 # 4. (Opcional) Generar tipos TypeScript
-npx supabase gen types typescript --project-id xcdlavjfosbvjglrazr > src/types/database.ts
+npx supabase gen types typescript --project-id xcdlavjfosbjvjglrazr > src/types/database.ts
 ```
 
 #### Opción C: Manual (SQL Editor) 📝
 
 Si prefieres hacerlo manualmente:
 
-1. Ve a tu proyecto de Supabase: https://supabase.com/dashboard/project/xcdlavjfosbvjglrazr
+1. Ve a tu proyecto de Supabase: https://supabase.com/dashboard/project/xcdlavjfosbjvjglrazr
 2. Navega a **SQL Editor** en el sidebar izquierdo
 3. Haz clic en **New Query**
 4. Copia y pega el contenido de `supabase/migrations/001_initial_schema.sql`
@@ -152,7 +152,7 @@ crm-nextjs-supabase/
 El archivo `.env.local` ya está configurado con:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://xcdlavjfosbvjglrazr.supabase.co
+NEXT_PUBLIC_SUPABASE_URL=https://xcdlavjfosbjvjglrazr.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_LvK7HfgxJO2PcRqHbiDogw_7Nl3YaUp
 ```
 

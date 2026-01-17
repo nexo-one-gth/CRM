@@ -10,70 +10,79 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey, {
     }
 });
 
-async function createUserWithSameRole() {
-    try {
-        // 1. Consultar el perfil de rodrigomsorribes@gmail.com
-        console.log('🔍 Consultando perfil de rodrigomsorribes@gmail.com...');
-        const { data: existingProfile, error: profileError } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('email', 'rodrigomsorribes@gmail.com')
-            .single();
+async function createInitialUsers() {
+    const usersToCreate = [
+        { email: 'rodrigomsorribes@gmail.com', role: 'admin', fullName: 'Rodrigo Sorribes' },
+        { email: 'ngonzalezcuiuli@gmail.com', role: 'admin', fullName: 'Nicolás González Cuiuli' }
+    ];
 
-        if (profileError) {
-            console.error('❌ Error al consultar perfil:', profileError);
-            return;
+    console.log(`🚀 Iniciando creación de ${usersToCreate.length} usuarios en el proyecto ${supabaseUrl}...`);
+
+    for (const userEntry of usersToCreate) {
+        try {
+            console.log(`\n--- Procesando: ${userEntry.email} ---`);
+
+            // 1. Crear usuario en Auth
+            console.log('📝 Creando en auth.users...');
+            const { data: authData, error: authError } = await supabase.auth.admin.createUser({
+                email: userEntry.email,
+                email_confirm: true,
+                password: 'TempPassword123!',
+                user_metadata: { full_name: userEntry.fullName }
+            });
+
+            if (authError) {
+                if (authError.message.includes('already registered')) {
+                    console.log('⚠️ El usuario ya existe en auth.users');
+                } else {
+                    console.error('❌ Error en auth:', authError.message);
+                    continue;
+                }
+            }
+
+            const userId = authData.user?.id;
+            if (!userId) {
+                // Si el usuario ya existe, necesitamos obtener su ID
+                const { data: listData, error: listError } = await supabase.auth.admin.listUsers();
+                const existingUser = listData?.users.find(u => u.email === userEntry.email);
+                if (existingUser) {
+                    console.log('✅ ID obtenido de usuario existente:', existingUser.id);
+                    await updateProfile(existingUser.id, userEntry.email, userEntry.role, userEntry.fullName);
+                } else {
+                    console.error('❌ No se pudo obtener el ID del usuario');
+                    continue;
+                }
+            } else {
+                console.log('✅ Usuario creado en auth:', userId);
+                await updateProfile(userId, userEntry.email, userEntry.role, userEntry.fullName);
+            }
+
+        } catch (err) {
+            console.error('❌ Error inseperado:', err);
         }
+    }
+    console.log('\n🎉 Proceso finalizado.');
+}
 
-        console.log('✅ Perfil encontrado:', existingProfile);
-        console.log(`   - Email: ${existingProfile.email}`);
-        console.log(`   - Nombre: ${existingProfile.full_name}`);
-        console.log(`   - Rol: ${existingProfile.role}`);
+async function updateProfile(id: string, email: string, role: string, fullName: string) {
+    console.log(`📝 Actualizando perfil en tabla profiles (Rol: ${role})...`);
+    const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .upsert({
+            id: id,
+            email: email,
+            full_name: fullName,
+            role: role,
+            updated_at: new Date().toISOString()
+        })
+        .select()
+        .single();
 
-        // 2. Crear el nuevo usuario en auth.users
-        console.log('\n📝 Creando usuario ngonzalezcuiuli@gmail.com...');
-        const { data: newUser, error: authError } = await supabase.auth.admin.createUser({
-            email: 'ngonzalezcuiuli@gmail.com',
-            email_confirm: true,
-            password: 'TempPassword123!', // El usuario deberá cambiar esta contraseña
-        });
-
-        if (authError) {
-            console.error('❌ Error al crear usuario:', authError);
-            return;
-        }
-
-        console.log('✅ Usuario creado en auth.users:', newUser.user.id);
-
-        // 3. Crear el perfil con el mismo rol
-        console.log('\n📝 Creando perfil con rol:', existingProfile.role);
-        const { data: newProfile, error: insertError } = await supabase
-            .from('profiles')
-            .insert({
-                id: newUser.user.id,
-                email: 'ngonzalezcuiuli@gmail.com',
-                full_name: 'Nicolás González Cuiuli', // Ajusta el nombre si es necesario
-                role: existingProfile.role, // Mismo rol que rodrigomsorribes
-            })
-            .select()
-            .single();
-
-        if (insertError) {
-            console.error('❌ Error al crear perfil:', insertError);
-            return;
-        }
-
-        console.log('✅ Perfil creado exitosamente:', newProfile);
-        console.log('\n🎉 Usuario creado con éxito!');
-        console.log(`   - Email: ${newProfile.email}`);
-        console.log(`   - Nombre: ${newProfile.full_name}`);
-        console.log(`   - Rol: ${newProfile.role}`);
-        console.log(`   - Contraseña temporal: TempPassword123!`);
-        console.log('\n⚠️  IMPORTANTE: El usuario debe cambiar su contraseña en el primer login.');
-
-    } catch (error) {
-        console.error('❌ Error general:', error);
+    if (profileError) {
+        console.error('❌ Error al actualizar perfil:', profileError.message);
+    } else {
+        console.log('✅ Perfil configurado exitosamente:', profile.email, `(${profile.role})`);
     }
 }
 
-createUserWithSameRole();
+createInitialUsers();

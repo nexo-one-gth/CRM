@@ -6,7 +6,7 @@ This directory contains SQL migration files for setting up the Supabase database
 
 ### Option 1: Using Supabase Dashboard (Recommended for this project)
 
-1. Go to your Supabase project: https://supabase.com/dashboard/project/xcdlavjfosbvjglrazr
+1. Go to your Supabase project: https://supabase.com/dashboard/project/xcdlavjfosbjvjglrazr
 2. Navigate to **SQL Editor** in the left sidebar
 3. Click **New Query**
 4. Copy and paste the contents of `001_initial_schema.sql`
@@ -25,7 +25,7 @@ npm install -g supabase
 supabase login
 
 # Link to your project
-supabase link --project-ref xcdlavjfosbvjglrazr
+supabase link --project-ref xcdlavjfosbjvjglrazr
 
 # Push migrations
 supabase db push
