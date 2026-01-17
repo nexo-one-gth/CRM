@@ -35,7 +35,7 @@ Tienes **dos opciones** para aplicar tus migraciones:
 
 2. **Vincular tu proyecto:**
    ```bash
-   npx supabase link --project-ref ksyijeoqkvynbuhtnwaa
+   npx supabase link --project-ref xcdlavjfosbvjglrazr
    ```
    Te pedirá la contraseña de tu base de datos (la que configuraste al crear el proyecto).
 
@@ -50,7 +50,7 @@ Tienes **dos opciones** para aplicar tus migraciones:
 
 Si prefieres hacerlo manualmente o tienes problemas con el CLI:
 
-1. Ve a: https://supabase.com/dashboard/project/ksyijeoqkvynbuhtnwaa/sql/new
+1. Ve a: https://supabase.com/dashboard/project/xcdlavjfosbvjglrazr/sql/new
 2. Abre `supabase/migrations/001_initial_schema.sql`
 3. Copia todo el contenido y pégalo en el SQL Editor
 4. Haz clic en "Run"
@@ -60,7 +60,7 @@ Si prefieres hacerlo manualmente o tienes problemas con el CLI:
 
 Después de aplicar las migraciones, verifica que todo esté correcto:
 
-1. Ve a: https://supabase.com/dashboard/project/ksyijeoqkvynbuhtnwaa/editor
+1. Ve a: https://supabase.com/dashboard/project/xcdlavjfosbvjglrazr/editor
 2. Deberías ver las siguientes tablas:
    - ✅ `profiles`
    - ✅ `pipeline_stages` (con 7 etapas pre-cargadas)
@@ -74,7 +74,7 @@ Después de aplicar las migraciones, verifica que todo esté correcto:
 Una vez aplicadas las migraciones, genera los tipos TypeScript actualizados:
 
 ```bash
-npx supabase gen types typescript --project-id ksyijeoqkvynbuhtnwaa > src/types/database.ts
+npx supabase gen types typescript --project-id xcdlavjfosbvjglrazr > src/types/database.ts
 ```
 
 Esto actualizará automáticamente tus tipos TypeScript basándose en el esquema real de tu base de datos.
@@ -105,7 +105,7 @@ npm run db:pull
 npx supabase db diff
 
 # Generar tipos TypeScript
-npx supabase gen types typescript --project-id ksyijeoqkvynbuhtnwaa > src/types/database.ts
+npx supabase gen types typescript --project-id xcdlavjfosbvjglrazr > src/types/database.ts
 ```
 
 ## 🎯 Próximos Pasos
@@ -118,7 +118,7 @@ npx supabase gen types typescript --project-id ksyijeoqkvynbuhtnwaa > src/types/
 ## ⚠️ Troubleshooting
 
 ### Error: "Project not linked"
-Ejecuta: `npx supabase link --project-ref ksyijeoqkvynbuhtnwaa`
+Ejecuta: `npx supabase link --project-ref xcdlavjfosbvjglrazr`
 
 ### Error: "Invalid access token"
 Genera un nuevo token en: https://supabase.com/dashboard/account/tokens
@@ -130,4 +130,4 @@ Usa la contraseña que configuraste al crear tu proyecto de Supabase.
 
 - [Documentación de Supabase CLI](https://supabase.com/docs/guides/cli)
 - [Guía de Migraciones](https://supabase.com/docs/guides/cli/local-development#database-migrations)
-- [Tu Proyecto en Supabase](https://supabase.com/dashboard/project/ksyijeoqkvynbuhtnwaa)
+- [Tu Proyecto en Supabase](https://supabase.com/dashboard/project/xcdlavjfosbvjglrazr)

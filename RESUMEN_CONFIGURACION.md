@@ -54,23 +54,23 @@ Este script interactivo te guiará paso a paso.
 npx supabase login
 
 # 2. Vincular proyecto (te pedirá la contraseña de tu BD)
-npx supabase link --project-ref ksyijeoqkvynbuhtnwaa
+npx supabase link --project-ref xcdlavjfosbvjglrazr
 
 # 3. Aplicar migraciones
 npm run db:push
 
 # 4. Generar tipos TypeScript (opcional pero recomendado)
-npx supabase gen types typescript --project-id ksyijeoqkvynbuhtnwaa > src/types/database.ts
+npx supabase gen types typescript --project-id xcdlavjfosbvjglrazr > src/types/database.ts
 ```
 
 #### 📝 Opción C: Manual en SQL Editor (MÁS SIMPLE)
-1. Ve a: https://supabase.com/dashboard/project/ksyijeoqkvynbuhtnwaa/sql/new
+1. Ve a: https://supabase.com/dashboard/project/xcdlavjfosbvjglrazr/sql/new
 2. Copia el contenido de `supabase/migrations/001_initial_schema.sql`
 3. Pégalo en el SQL Editor y haz clic en **"Run"**
 4. Repite con `supabase/migrations/002_rls_policies.sql`
 
 ### Paso 3: Verificar que Todo Funciona
-1. Ve a: https://supabase.com/dashboard/project/ksyijeoqkvynbuhtnwaa/editor
+1. Ve a: https://supabase.com/dashboard/project/xcdlavjfosbvjglrazr/editor
 2. Verifica que se crearon estas tablas:
    - ✅ `profiles`
    - ✅ `pipeline_stages` (debe tener 7 filas con tus etapas)
@@ -111,7 +111,7 @@ npx supabase db diff
 ### Generar Tipos TypeScript
 ```bash
 # Desde la base de datos remota
-npx supabase gen types typescript --project-id ksyijeoqkvynbuhtnwaa > src/types/database.ts
+npx supabase gen types typescript --project-id xcdlavjfosbvjglrazr > src/types/database.ts
 
 # Desde la base de datos local (después de db:reset)
 npm run db:types
@@ -135,7 +135,7 @@ npm run db:reset
 
 ### "Project not linked"
 ```bash
-npx supabase link --project-ref ksyijeoqkvynbuhtnwaa
+npx supabase link --project-ref xcdlavjfosbvjglrazr
 ```
 
 ### "Invalid access token"
@@ -148,7 +148,7 @@ Usa la contraseña que configuraste al crear tu proyecto de Supabase.
 No hay problema! Si ya aplicaste las migraciones usando el SQL Editor, puedes:
 1. Generar los tipos TypeScript:
    ```bash
-   npx supabase gen types typescript --project-id ksyijeoqkvynbuhtnwaa > src/types/database.ts
+   npx supabase gen types typescript --project-id xcdlavjfosbvjglrazr > src/types/database.ts
    ```
 2. Ejecutar la app:
    ```bash
@@ -162,7 +162,7 @@ No hay problema! Si ya aplicaste las migraciones usando el SQL Editor, puedes:
 - 📖 [Guía Completa de Migraciones](./MIGRACIONES.md)
 - 📖 [README del Proyecto](./README.md)
 - 🌐 [Documentación de Supabase CLI](https://supabase.com/docs/guides/cli)
-- 🌐 [Tu Proyecto en Supabase](https://supabase.com/dashboard/project/ksyijeoqkvynbuhtnwaa)
+- 🌐 [Tu Proyecto en Supabase](https://supabase.com/dashboard/project/xcdlavjfosbvjglrazr)
 
 ---
 
