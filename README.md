@@ -1,13 +1,13 @@
 # CRM Moderno - Next.js + Supabase
 
-Sistema completo de gestión de relaciones con clientes (CRM) construido con Next.js 15, Supabase, TailwindCSS y shadcn/ui.
+Sistema completo de gestión de relaciones con clientes (CRM) construido con Next.js 15, Supabase y shadcn/ui.
 
 ## 🚀 Características
 
 - ✅ **Autenticación**: Sistema completo de login/registro con Supabase Auth
 - ✅ **Dashboard**: Vista general con KPIs y métricas
 - ✅ **Gestión de Leads**: Pipeline Kanban con etapas personalizadas
-- ✅ **Pipeline Personalizado**: Primer Contacto → Segundo Contacto → Cotización → Seguimiento → Cierre → Ganado/Perdido
+- ✅ **Pipeline Personalizado**: Contactado → Cotización → Seguimiento → Cierre
 - ✅ **Gestión de Clientes**: Seguimiento de clientes convertidos
 - ✅ **Actividades**: Registro de llamadas, emails, reuniones, tareas
 - ✅ **Calendario**: Programación de actividades
@@ -160,13 +160,10 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_LvK7HfgxJO2PcRqHbiDogw_7Nl3YaUp
 
 El sistema incluye las siguientes etapas personalizadas:
 
-1. **Primer Contacto** (Azul)
-2. **Segundo Contacto** (Púrpura)
-3. **Cotización** (Naranja)
-4. **Seguimiento** (Verde)
-5. **Cierre** (Rosa)
-6. **Ganado** (Verde Esmeralda)
-7. **Perdido** (Rojo)
+1. **Contactado** (Azul)
+2. **Cotización** (Naranja)
+3. **Seguimiento** (Verde)
+4. **Cierre** (Rosa)
 
 ## 🚧 Próximas Funcionalidades
 
